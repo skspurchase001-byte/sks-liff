@@ -124,6 +124,46 @@
   .logrow:last-child { border-bottom: 0; }
   .logrow .lt { color: var(--muted); font-size: 12px; padding-top: 2px; }
   .hidden { display: none !important; }
+  .s-audit { background: #FFE9D6; color: #9A4A00; }
+  .late { color: #9A4A00; font-weight: 700; } .late.bad { color: var(--red); }
+  /* ปุ่มลัดของผู้บริหาร/การเงิน บนหน้าแรก */
+  .quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 4px; }
+  .quick .btn { background: #2E3A42; color: #fff; font-size: 15px; }
+  /* หน้าสรุปค่าใช้จ่าย */
+  .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .kpi { background: #F2F4F5; border-radius: 10px; padding: 10px; }
+  .kpi .l { font-size: 12px; color: var(--muted); } .kpi .n { font-size: 18px; font-weight: 700; line-height: 1.3; word-break: break-all; }
+  .kpi .d { font-size: 12px; }
+  .up { color: var(--red); } .down { color: var(--green-d); }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 6px; margin-right: 6px; white-space: nowrap; }
+  .tag.red { background: #FDE2E1; color: #B3261E; } .tag.orange { background: #FFF4CE; color: var(--amber); }
+  .tag.new { background: #E8F0FE; color: var(--blue); } .tag.stmt { background: #FCE8F3; color: var(--pink); }
+  .arow { display: flex; justify-content: space-between; gap: 8px; padding: 9px 2px; border-bottom: 1px solid var(--line); cursor: pointer; font-size: 14px; }
+  .arow:last-child { border-bottom: 0; }
+  .trend { display: flex; align-items: flex-end; gap: 4px; height: 150px; position: relative; margin-top: 8px; border-bottom: 1px solid #C2C2C2; }
+  .trend .col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; cursor: pointer; }
+  .trend .tbar { width: 70%; max-width: 26px; border-radius: 4px 4px 0 0; background: #85B7EB; }
+  .trend .col.mtd .tbar { background: #B5D4F4; } .trend .col.sel .tbar { background: var(--blue); }
+  .trend .avg { position: absolute; left: 0; right: 0; border-top: 1.5px dashed #888; pointer-events: none; }
+  .tlab { display: flex; gap: 4px; } .tlab div { flex: 1; text-align: center; font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+  .drow { padding: 8px 0; cursor: pointer; }
+  .drow .h { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+  .drow .track { position: relative; height: 8px; background: #EEF2F6; border-radius: 4px; margin-top: 4px; }
+  .drow .fill { height: 8px; border-radius: 4px; background: #85B7EB; }
+  .drow .fill.red { background: #EC4647; } .drow .fill.orange { background: #F2A600; } .drow .fill.new { background: var(--blue); }
+  .drow .mark { position: absolute; top: -3px; height: 14px; border-left: 1.5px dashed #666; }
+  .drow .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .ckrow { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .ckrow input { width: 22px; height: 22px; min-height: 0; }
+  /* หน้าเทียบใบวางบิล — ขั้นตอน และกล่องผลการเทียบ */
+  .steps { display: grid; gap: 6px; margin-top: 10px; }
+  .sstep { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+  .sstep .n { width: 22px; height: 22px; border-radius: 50%; background: #DDE3EA; color: #556; font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .sstep.on { color: var(--text); font-weight: 600; } .sstep.on .n { background: var(--blue); color: #fff; }
+  .rbox { border-radius: 8px; padding: 8px 10px; margin-top: 8px; font-size: 14px; }
+  .rbox.ok { background: #E8F7EE; color: #1B7A35; } .rbox.bad { background: #FDECEA; color: #B3261E; }
+  .rbox .hint { color: inherit; opacity: .85; margin: 2px 0 4px; }
 </style>
 </head>
 <body>
@@ -148,15 +188,15 @@ const MAX_IMAGES = 5, IMG_MAX_SIDE = 1600, IMG_QUALITY = 0.8;
 
 const PAY = { CREDIT: 'วางบิล (เครดิต)', ADVANCE: 'เงินสด – เบิกล่วงหน้า', SELF: 'เงินสด – สำรองจ่าย' };
 const ST = { WAIT_A1: 'รออนุมัติสั่งซื้อ', WAIT_CASH1: 'รอการเงินจ่ายเงินเบิก', TO_BUY: 'อนุมัติแล้ว รอซื้อ',
-  BOUGHT: 'ซื้อแล้ว รอตรวจรับ', FIXED: 'ซ่อมเสร็จแล้ว รอตรวจรับ', WAIT_CASH2: 'รอการเงินเคลียร์เงิน', WAIT_A2: 'ตรวจรับแล้ว รอปิด',
+  BOUGHT: 'ซื้อแล้ว รอตรวจรับ', FIXED: 'ซ่อมเสร็จแล้ว รอตรวจรับ', WAIT_AUDIT: 'รอสุ่มตรวจ', WAIT_CASH2: 'รอการเงินเคลียร์เงิน', WAIT_A2: 'ตรวจรับแล้ว รอปิด',
   WAIT_SETTLE: 'รอเคลียร์เงิน', CLOSED: 'ปิดรายการแล้ว', REJECTED: 'ไม่อนุมัติ', CANCELLED: 'ยกเลิก' };
 const ST_CLASS = { [ST.WAIT_A1]: 's-wait', [ST.TO_BUY]: 's-buy', [ST.BOUGHT]: 's-buy', [ST.FIXED]: 's-buy', [ST.WAIT_A2]: 's-wait',
-  [ST.WAIT_CASH1]: 's-settle', [ST.WAIT_CASH2]: 's-settle',
+  [ST.WAIT_AUDIT]: 's-audit', [ST.WAIT_CASH1]: 's-settle', [ST.WAIT_CASH2]: 's-settle',
   [ST.WAIT_SETTLE]: 's-settle', [ST.CLOSED]: 's-ok', [ST.REJECTED]: 's-bad', [ST.CANCELLED]: 's-gray' };
 
 /* ประเภทใบ — ใช้ขั้นตอนเดียวกัน ต่างกันที่คำเรียกและรูปหลักฐาน (ตรงกับ KIND_WORD ฝั่งเซิร์ฟเวอร์) */
-const KIND = { BUY: 'ซื้อของ', SHOP: 'ส่งซ่อมที่ร้าน', SITE: 'ช่างมาซ่อมที่โรงงาน' };
-const KINDS = [KIND.BUY, KIND.SHOP, KIND.SITE];
+const KIND = { BUY: 'ซื้อของ', SHOP: 'ส่งซ่อมที่ร้าน', SITE: 'ช่างมาซ่อมที่โรงงาน', DELIVER: 'สั่งให้ร้านมาส่ง' };
+const KINDS = [KIND.BUY, KIND.SHOP, KIND.SITE, KIND.DELIVER];
 const KW = {
   [KIND.BUY]: { ic: '🛒', doc: 'ใบสั่งของ', ask: 'สั่งซื้อ', person: 'ผู้ไปซื้อ', vendor: 'ร้านค้า', toDo: 'อนุมัติแล้ว รอซื้อ', done: 'ซื้อแล้ว รอตรวจรับ',
     start: '📸 ส่งรูปบิลและของ', recv: '📦 ตรวจรับของ' },
@@ -164,7 +204,11 @@ const KW = {
     start: '📸 ถ่ายรูปก่อนนำของไปซ่อม', recv: '🔧 รับของซ่อมคืน / ตรวจงาน' },
   [KIND.SITE]: { ic: '👷', doc: 'ใบสั่งงานซ่อม', ask: 'จ้างช่างซ่อม', person: 'ผู้ดูแลงานซ่อม', vendor: 'ช่าง/ร้าน', toDo: 'อนุมัติแล้ว รอช่างเข้าซ่อม', done: 'ช่างกำลังซ่อม รอตรวจงาน',
     start: '📸 ถ่ายรูปก่อนช่างเริ่มซ่อม', recv: '🔧 ตรวจงานซ่อม' },
+  // สั่งทางโทรศัพท์แล้วร้านมาส่งที่โรงงาน — คนสั่งรับของเอง ระบบสุ่มให้คนอื่นไปดูของจริง
+  [KIND.DELIVER]: { ic: '🚚', doc: 'ใบสั่งซื้อ (ร้านมาส่ง)', ask: 'สั่งซื้อ', person: 'ผู้สั่งและรับของ', vendor: 'ร้านค้า', toDo: 'อนุมัติแล้ว รอร้านมาส่ง', done: 'ของมาถึงแล้ว',
+    start: '🚚 ของมาถึงแล้ว — บันทึกรับของ', recv: '' },
 };
+const isDeliver = (r) => !!r && r.kind === KIND.DELIVER;
 const TESTS = ['ใช้งานได้', 'ยังมีปัญหา', 'ซ่อมไม่ได้'];
 /* เสมียนเห็นของจริงหรือไม่ตอนตรวจรับใบซ่อม (ตรงกับ SEEN_LIST ฝั่งเซิร์ฟเวอร์) */
 const SEENS = [
@@ -245,6 +289,9 @@ function h(tag, attrs = {}, ...kids) {
   kids.flat().forEach((c) => c != null && el.append(c instanceof Node ? c : String(c)));
   return el;
 }
+// .append() ของเบราว์เซอร์แปลง null เป็นคำว่า "null" บนจอ — โค้ดหลายที่ส่ง (เงื่อนไข ? ชิ้นส่วน : null) มาตรง ๆ จึงกรองทิ้งที่นี่ที่เดียว
+const nativeAppend = Element.prototype.append;
+Element.prototype.append = function (...kids) { return nativeAppend.apply(this, kids.filter((k) => k != null && k !== false)); };
 function toast(msg, ms = 3000) {
   const el = $('toast'); el.textContent = msg; el.classList.add('show');
   clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), ms);
@@ -357,11 +404,12 @@ async function route(s, push) {
     try { history.pushState(s, '', '?' + new URLSearchParams({ ...(MOCK ? { mock: '', as: qs.get('as') || 'clerk' } : {}), mode: s.view, ...(s.id ? { id: s.id } : {}) })); }
     catch (_) { try { history.pushState(s, ''); } catch (__) { /* หน้าทดสอบแบบ data: URL */ } }
   }
-  state.view = s.view; state.id = s.id || ''; state.photos = { bill: [], goods: [], recv: [], before: [], oldpart: [] }; state.fixTest = ''; state.fixNoPart = null;
+  state.view = s.view; state.id = s.id || ''; state.photos = { bill: [], goods: [], recv: [], before: [], oldpart: [], audit: [] }; state.fixTest = ''; state.fixNoPart = null;
   setBar('', null); scrollTo(0, 0);
   $('app').innerHTML = '<div class="center">กำลังโหลด…</div>';
   try {
-    const views = { home: viewHome, create: viewCreate, po: viewPO, buy: viewBuy, receive: viewReceive, history: viewHistory };
+    const views = { home: viewHome, create: viewCreate, po: viewPO, buy: viewBuy, receive: viewReceive, history: viewHistory,
+      audit: viewAudit, expense: viewExpense, stmt: viewStmt };
     await (views[s.view] || viewHome)();
   } catch (err) { showError(err); }
 }
@@ -391,27 +439,35 @@ async function viewHome() {
         h('div', { class: 'm' }, `${p.id} · ${p.status === ST.BOUGHT ? t('r3') : t('tap')} ›`)))));
   }
 
-  if (u.isClerk) app.append(h('button', { class: 'btn primary full', style: 'margin:8px 0 4px', onclick: () => go('create') }, '+ สร้างใบใหม่ (ซื้อของ / ส่งซ่อม)'));
+  if (u.isClerk) app.append(h('button', { class: 'btn primary full', style: 'margin:8px 0 4px', onclick: () => go('create') }, '+ สร้างใบใหม่ (ซื้อของ / ส่งซ่อม / ร้านมาส่ง)'));
+  // ผู้บริหาร/การเงิน: สรุปค่าใช้จ่ายรายเดือน + เทียบใบวางบิลสิ้นเดือน
+  if (u.isExec || u.isCash) app.append(h('div', { class: 'quick' },
+    h('button', { class: 'btn', onclick: () => go('expense') }, '📊 สรุปค่าใช้จ่าย'),
+    h('button', { class: 'btn', onclick: () => go('stmt') }, '🧾 เทียบใบวางบิล')));
 
   if (officer) {
     const cashTitle = u.isCash ? ' — แตะเพื่อจ่าย/รับเงิน' : ' (รอการเงิน)';
     const groups = [
       [ST.WAIT_CASH1, '💵 รอจ่ายเงินเบิกล่วงหน้า' + cashTitle],
       [ST.WAIT_CASH2, '💵 รอเคลียร์เงินหลังตรวจรับ' + cashTitle],
+      [ST.WAIT_AUDIT, '🎲 รอสุ่มตรวจ — แตะเพื่อไปดูของจริง'],
       [ST.WAIT_A2, u.isExec ? '✍️ รอปิดรายการ — แตะเพื่อปิด' : '✍️ รอปิดรายการ (รอผู้บริหาร)'],
       [ST.WAIT_A1, u.isExec ? '🕐 รออนุมัติ — แตะเพื่ออนุมัติ' : '🕐 รออนุมัติ (รอผู้บริหาร)'],
       ['print', '🖨️ อนุมัติแล้ว — รอพิมพ์ใบ'],
+      ['deliver', '🚚 สั่งแล้ว — รอร้านมาส่ง'],
       ['bought', '📦 ซื้อแล้ว — รอตรวจรับ'],
       [ST.FIXED, '🔧 ซ่อมเสร็จแล้ว — รอตรวจรับและใส่ราคา'],
       ['repairing', '🔧 อยู่ระหว่างซ่อม — รอรับคืน / ตรวจงาน'],
       ['tobuy', '🛒 พิมพ์แล้ว — รอไปซื้อ / รอส่งซ่อม / รอช่าง'],
     ];
-    if (u.isCash && !u.isClerk && !u.isExec) groups.length = 2; // การเงินล้วน — เห็นเฉพาะงานเงิน
-    const pick = (k) => data.open.filter((p) => k === 'print' ? p.status === ST.TO_BUY && !p.prints
-      : k === 'tobuy' ? p.status === ST.TO_BUY && p.prints
+    // การเงินล้วน — เห็นเฉพาะงานเงิน และใบที่ระบบสุ่มให้ไปตรวจ
+    const shown = u.isCash && !u.isClerk && !u.isExec ? groups.filter(([k]) => [ST.WAIT_CASH1, ST.WAIT_CASH2, ST.WAIT_AUDIT].includes(k)) : groups;
+    const pick = (k) => data.open.filter((p) => k === 'print' ? p.status === ST.TO_BUY && !p.prints && !isDeliver(p)
+      : k === 'tobuy' ? p.status === ST.TO_BUY && p.prints && !isDeliver(p)
+      : k === 'deliver' ? p.status === ST.TO_BUY && isDeliver(p)
       : k === 'bought' ? p.status === ST.BOUGHT && !isRepair(p)
       : k === 'repairing' ? p.status === ST.BOUGHT && isRepair(p) : p.status === k);
-    groups.forEach(([k, title]) => {
+    shown.forEach(([k, title]) => {
       const list = pick(k);
       app.append(h('div', { class: 'group' }, h('span', {}, title), h('span', {}, String(list.length))));
       if (!list.length) app.append(h('div', { class: 'empty' }, '—'));
@@ -442,13 +498,17 @@ function poRow(p) {
     }, ` · ${p.kind === KIND.SHOP ? 'อยู่ร้าน' : 'เริ่มซ่อมมา'} ${p.days} วัน${p.days >= 7 ? ' ⏳' : ''}`) : null;
   const est = isRepair(p) && p.status === ST.BOUGHT && p.estimate
     ? h('span', {}, ` · ร้านประเมิน ${fmt(p.estimate)} บาท`) : null;
+  // ใบสั่งให้ร้านมาส่ง: วันนัด และร้านส่งช้ากว่านัดกี่วัน (เลย 2 วันขึ้นสีแดง)
+  const due = isDeliver(p) && p.status === ST.TO_BUY && p.dueAt
+    ? h('span', { class: p.lateDays ? 'late' + (p.lateDays >= 2 ? ' bad' : '') : '' },
+      ` · นัดส่ง ${p.dueAt}${p.lateDays ? ` · เลยนัด ${p.lateDays} วัน ⏳` : ''}`) : null;
   // บรรทัดคนรับผิดชอบ — ใครอนุมัติ ใครตรวจรับ ใครปิดงาน (เห็นได้โดยไม่ต้องเปิดเข้าไป)
   const who = [p.a1By && `อนุมัติ ${p.a1By}`, p.receiver && `ตรวจรับ ${p.receiver}`, p.a2By && `ปิดงาน ${p.a2By}`]
     .filter(Boolean).join(' · ');
   return h('div', { class: 'po', onclick: () => go('po', p.id) },
-    h('div', { class: 'r1' }, h('span', { class: 'id' }, (p.flagged ? '⚠️ ' : '') + (isRepair(p) ? w.ic + ' ' : '') + p.id), badge(p)),
+    h('div', { class: 'r1' }, h('span', { class: 'id' }, (p.flagged ? '⚠️ ' : '') + (p.urgent ? '⚡ ' : '') + (isRepair(p) || isDeliver(p) ? w.ic + ' ' : '') + p.id), badge(p)),
     h('div', { class: 'v' }, p.vendor),
-    h('div', { class: 'm' }, [p.buyer && `${w.person} ${p.buyer}`, p.payment, money, p.created].filter(Boolean).join(' · '), away, est),
+    h('div', { class: 'm' }, [p.buyer && `${w.person} ${p.buyer}`, p.payment, money, p.created].filter(Boolean).join(' · '), away, est, due),
     who ? h('div', { class: 'm' }, who) : null);
 }
 
@@ -590,8 +650,10 @@ async function viewCreate() {
   if (!m.user.isClerk) throw new Error('เฉพาะเสมียนเท่านั้น');
   const kind = state.kind || KIND.BUY;
   const w = KW[kind];
-  const repair = kind !== KIND.BUY;
-  header('สร้าง' + w.doc, repair ? 'ยังไม่ต้องใส่ราคา — ราคาใส่ตอนรับของคืน/ตรวจงาน' : 'ยังไม่ต้องใส่ราคา — ราคาใส่ตอนตรวจรับ');
+  const repair = kind === KIND.SHOP || kind === KIND.SITE;
+  const deliver = kind === KIND.DELIVER;
+  header('สร้าง' + w.doc, repair ? 'ยังไม่ต้องใส่ราคา — ราคาใส่ตอนรับของคืน/ตรวจงาน'
+    : deliver ? 'ยังไม่ต้องใส่ราคา — ราคาใส่ตอนของมาถึง' : 'ยังไม่ต้องใส่ราคา — ราคาใส่ตอนตรวจรับ');
   const blank = () => (repair ? { name: '', qty: '1', unit: 'เครื่อง', asset: '' } : { name: '', qty: '', unit: '', asset: '' });
   const f = { payment: PAY.CREDIT, items: [blank()] };
   const app = $('app'); app.innerHTML = '';
@@ -604,7 +666,8 @@ async function viewCreate() {
     }, `${KW[k].ic} ${k}`))),
     repair ? h('div', { class: 'hint' }, kind === KIND.SHOP
       ? 'ขั้นตอน: อนุมัติ → พิมพ์ใบส่งซ่อม → ถ่ายรูปก่อนซ่อมตอนนำของออก → รับของคืน: รูปหลังซ่อม + อะไหล่เก่า + ผลทดสอบ + ราคาจากบิล'
-      : 'ขั้นตอน: อนุมัติ → พิมพ์ใบสั่งงาน → ถ่ายรูปก่อนช่างเริ่ม → ตรวจงาน: รูปหลังซ่อม + อะไหล่เก่า + ผลทดสอบ + ราคาจากบิล') : null));
+      : 'ขั้นตอน: อนุมัติ → พิมพ์ใบสั่งงาน → ถ่ายรูปก่อนช่างเริ่ม → ตรวจงาน: รูปหลังซ่อม + อะไหล่เก่า + ผลทดสอบ + ราคาจากบิล') : null,
+    deliver ? h('div', { class: 'hint' }, 'ขั้นตอน: อนุมัติ → โทรสั่งร้าน (บอกเลข PO ให้ร้านเขียนลงบิล) → ร้านมาส่ง: คุณถ่ายรูปของ + ใบส่งของที่โรงงาน ใส่ราคาจากบิล → ระบบสุ่มให้คนอื่นไปดูของจริงบางใบ → ผู้บริหารปิดรายการ') : null));
 
   const vendor = h('input', { id: 'vendor', list: 'vendorList', placeholder: repair ? 'เลือกหรือพิมพ์ชื่อร้านซ่อม / ช่าง' : 'เลือกหรือพิมพ์ชื่อร้าน', autocomplete: 'off' });
   const vlist = h('datalist', { id: 'vendorList' }, ...m.vendors.map((v) => h('option', { value: v.name })));
@@ -624,7 +687,8 @@ async function viewCreate() {
   vendor.oninput = () => {
     vendor.classList.remove('invalid');
     const v = m.vendors.find((x) => x.name === vendor.value.trim());
-    if (v) { setPay(v.payment); vhint.textContent = `วิธีชำระประจำร้าน: ${v.payment} (เปลี่ยนได้)`; }
+    if (v && kind === KIND.DELIVER) vhint.textContent = '';
+    else if (v) { setPay(v.payment); vhint.textContent = `วิธีชำระประจำร้าน: ${v.payment} (เปลี่ยนได้)`; }
     else vhint.textContent = vendor.value.trim() ? 'ร้านใหม่ — ระบบจะเพิ่มลงรายชื่อร้านให้' : '';
   };
 
@@ -647,11 +711,23 @@ async function viewCreate() {
   renderItems();
   const note = h('textarea', { id: 'note', placeholder: repair ? 'เช่น มอเตอร์มีเสียงดัง เดินไม่ขึ้น ร้อนจัด' : 'เช่น ซ่อมสายพานเครื่องไสไม้' });
 
+  // ใบสั่งให้ร้านมาส่ง: วันนัดส่ง + ติ๊กด่วน (ด่วน = ระบบส่งการ์ดหาผู้บริหารทันที)
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+  const dueDate = h('input', { id: 'dueDate', type: 'date', value: ymd(tomorrow) });
+  const urgent = h('input', { type: 'checkbox', id: 'urgent' });
   app.append(
     h('section', { class: 'card' }, h('h2', {}, (repair ? '🔧 ' : '🏪 ') + w.vendor), vendor, vlist, vhint,
-      h('div', { class: 'row2' }, h('div', {}, h('label', {}, 'แผนกที่ใช้'), dept), h('div', {}, h('label', {}, w.person + ' *'), buyer)),
-      h('div', { class: 'hint' }, `ไม่มีชื่อ${w.person}? ให้เขาเพิ่มเพื่อน LINE ของบริษัทก่อน ชื่อจะขึ้นอัตโนมัติ`)),
-    h('section', { class: 'card' }, h('h2', {}, '💵 วิธีชำระ'), chips, advWrap),
+      deliver
+        ? h('div', {}, h('label', {}, 'แผนกที่ใช้'), dept,
+          h('div', { class: 'info' }, `🚚 คุณเป็นคนสั่งและรับของเอง (${state.profile.displayName || 'ผู้สร้างใบ'})`))
+        : h('div', {}, h('div', { class: 'row2' }, h('div', {}, h('label', {}, 'แผนกที่ใช้'), dept), h('div', {}, h('label', {}, w.person + ' *'), buyer)),
+          h('div', { class: 'hint' }, `ไม่มีชื่อ${w.person}? ให้เขาเพิ่มเพื่อน LINE ของบริษัทก่อน ชื่อจะขึ้นอัตโนมัติ`))),
+    deliver
+      ? h('section', { class: 'card' }, h('h2', {}, '📅 ร้านนัดส่ง'),
+        h('label', { for: 'dueDate' }, 'วันที่ร้านนัดส่งของ *'), dueDate,
+        h('label', { class: 'check' }, urgent, h('span', {}, '⚡ ด่วน — ส่งการ์ดขออนุมัติหาผู้บริหารทันที')),
+        h('div', { class: 'info' }, '💳 ใบสั่งให้ร้านมาส่ง จ่ายแบบวางบิล (เครดิต) เท่านั้น — เงินไม่ผ่านมือคนสั่ง'))
+      : h('section', { class: 'card' }, h('h2', {}, '💵 วิธีชำระ'), chips, advWrap),
     h('section', { class: 'card' }, h('h2', {}, repair ? '🔧 ของที่จะซ่อม ' : '📦 รายการที่จะสั่ง ', h('span', { class: 'req' }, '* ไม่ต้องใส่ราคา')), itemsBox, ilist,
       h('button', { type: 'button', class: 'btn ghost full', onclick: () => { f.items.push(blank()); renderItems(); itemsBox.lastChild.querySelector('.name').focus(); } }, '+ เพิ่มรายการ')),
     h('section', { class: 'card' }, h('label', { for: 'note' }, repair ? 'อาการเสีย / หมายเหตุ *' : 'เหตุผลที่ซื้อ / หมายเหตุ'), note),
@@ -662,9 +738,10 @@ async function viewCreate() {
     const errs = []; let first = null;
     const bad = (el, msg) => { el.classList.add('invalid'); errs.push(msg); first = first || el; };
     if (!vendor.value.trim()) bad(vendor, w.vendor);
-    if (!buyer.value) bad(buyer, w.person);
+    if (!deliver && !buyer.value) bad(buyer, w.person);
+    if (deliver && !dueDate.value) bad(dueDate, 'วันนัดส่ง');
     if (repair && !note.value.trim()) bad(note, 'อาการเสีย');
-    if (f.payment === PAY.ADVANCE && !(Number($('advance').value) > 0)) bad($('advance'), 'ยอดเบิก');
+    if (!deliver && f.payment === PAY.ADVANCE && !(Number($('advance').value) > 0)) bad($('advance'), 'ยอดเบิก');
     const rows = itemsBox.querySelectorAll('.item');
     const filled = f.items.filter((it) => it.name.trim());
     if (!filled.length) bad(rows[0].querySelector('.name'), 'รายการ');
@@ -674,11 +751,16 @@ async function viewCreate() {
     $('submitBtn').disabled = true; overlay(true, 'กำลังส่งขออนุมัติ…');
     try {
       const res = await api('create', { data: {
-        kind, vendor: vendor.value.trim(), department: dept.value, buyerId: buyer.value, payment: f.payment,
-        advance: f.payment === PAY.ADVANCE ? Number($('advance').value) : 0, note: note.value.trim(),
+        kind, vendor: vendor.value.trim(), department: dept.value, buyerId: deliver ? '' : buyer.value,
+        payment: deliver ? PAY.CREDIT : f.payment,
+        advance: !deliver && f.payment === PAY.ADVANCE ? Number($('advance').value) : 0, note: note.value.trim(),
+        dueDate: deliver ? dueDate.value : '', urgent: deliver && urgent.checked,
         items: filled.map((it) => ({ name: it.name.trim(), qty: Number(it.qty), unit: it.unit.trim(), asset: (it.asset || '').trim() })),
       } });
-      showDone('📨', 'ส่งขออนุมัติแล้ว', res.id, res.notified ? 'ส่งการ์ดให้ผู้บริหารใน LINE แล้ว\nเมื่ออนุมัติ ใบนี้จะขึ้นในกลุ่ม "รอพิมพ์ใบ"' : 'บันทึกแล้ว (ยังไม่ได้แจ้งผู้บริหาร — ตรวจชีต Staff)', 'สร้างใบใหม่', () => go('create'));
+      const next = deliver ? 'เมื่ออนุมัติแล้ว โทรสั่งร้าน แล้วบอกเลข ' + res.id + ' ให้ร้านเขียนลงบิล\nของมาถึงแล้วกดใบนี้ในหน้าแรก → "ของมาถึงแล้ว"'
+        : 'เมื่ออนุมัติ ใบนี้จะขึ้นในกลุ่ม "รอพิมพ์ใบ"';
+      showDone('📨', 'ส่งขออนุมัติแล้ว', res.id, res.notified ? `ส่งการ์ดให้ผู้บริหารใน LINE แล้ว${res.urgent ? ' (ด่วน)' : ''}\n${next}`
+        : `บันทึกแล้ว — ผู้บริหารเห็นในเมนู "รออนุมัติ"\n${next}`, 'สร้างใบใหม่', () => go('create'));
     } catch (err) { toast('ส่งไม่สำเร็จ: ' + err.message, 5000); }
     finally { overlay(false); $('submitBtn').disabled = false; }
   });
@@ -692,16 +774,22 @@ async function viewPO() {
   const app = $('app'); app.innerHTML = '';
   const kv = (pairs) => h('dl', { class: 'kv' }, ...pairs.filter((p) => p[1] !== '' && p[1] != null).flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]));
 
-  const w = kw(r); const repair = isRepair(r);
+  const w = kw(r); const repair = isRepair(r); const deliver = isDeliver(r);
   app.append(h('section', { class: 'card' },
     h('h2', {}, r.id, badge(r)),
-    kv([['ประเภท', `${w.ic} ${r.kind || KIND.BUY}`], [w.vendor, r.vendor], ['แผนก', r.dept], [w.person, r.buyer], ['วิธีชำระ', r.payment],
+    kv([['ประเภท', `${w.ic} ${r.kind || KIND.BUY}${r.urgent ? ' ⚡ ด่วน' : ''}`], [w.vendor, r.vendor], ['แผนก', r.dept], [w.person, r.buyer], ['วิธีชำระ', r.payment],
       ['เบิกล่วงหน้า', r.payment === PAY.ADVANCE ? fmt(r.advance) + ' บาท' : ''], ['ผู้จัดทำ', `${r.creator} · ${r.created}`],
-      [repair ? 'อาการเสีย' : 'เหตุผล', r.note], ['อนุมัติ' + w.ask, r.a1By ? `${r.a1By} · ${r.a1At}` : ''], ['ใช้ได้ถึง', r.validUntil],
-      ['พิมพ์แล้ว', r.a1By ? `${r.prints} ครั้ง` : ''], [repair ? (r.kind === KIND.SHOP ? 'นำของออกไปซ่อม' : 'ช่างเริ่มซ่อม') : 'ส่งรูปจากร้าน', r.boughtAt],
+      [repair ? 'อาการเสีย' : 'เหตุผล', r.note], ['อนุมัติ' + w.ask, r.a1By ? `${r.a1By} · ${r.a1At}` : ''],
+      ['ใช้ได้ถึง', deliver ? '' : r.validUntil], ['ร้านนัดส่ง', deliver ? r.dueAt + (r.lateDays ? ` (เลยนัด ${r.lateDays} วัน)` : '') : ''],
+      ['พิมพ์แล้ว', r.a1By && !deliver ? `${r.prints} ครั้ง` : ''],
+      [repair ? (r.kind === KIND.SHOP ? 'นำของออกไปซ่อม' : 'ช่างเริ่มซ่อม') : deliver ? 'ของมาถึง' : 'ส่งรูปจากร้าน', r.boughtAt],
       ['ราคาที่ร้านประเมิน', r.estimate ? `${fmt(r.estimate)} บาท${r.estimateAt ? ' · ' + r.estimateAt : ''}${r.estimateNote ? '\n' + r.estimateNote : ''}` : ''],
-      ['เลขที่บิลร้าน', r.billNo], ['ยอดตามบิล', r.receivedAt ? fmt(r.total) + ' บาท' : ''],
-      ['ตรวจรับ', r.receiver ? `${r.receiver} · ${r.receivedAt}` : ''], ['ผลตรวจรับ', r.result],
+      [deliver ? 'เลขที่ใบส่งของ/ใบกำกับ' : 'เลขที่บิลร้าน', r.billNo], ['ยอดตามบิล', r.receivedAt ? fmt(r.total) + ' บาท' : ''],
+      ['ก่อนภาษี / ภาษี', r.preVat !== '' && r.preVat != null ? `${fmt(r.preVat)} / ${fmt(r.vat || 0)} บาท` : ''],
+      [deliver ? 'รับของ' : 'ตรวจรับ', r.receiver ? `${r.receiver} · ${r.receivedAt}` : ''], ['ผลตรวจรับ', r.result],
+      ['สุ่มตรวจ', deliver && r.audit ? r.audit : ''],
+      [r.status === ST.WAIT_AUDIT ? 'ขอให้ตรวจเมื่อ' : 'ผู้สุ่มตรวจ', deliver ? (r.auditBy ? `${r.auditBy} · ${r.auditAt}` : r.status === ST.WAIT_AUDIT ? r.auditAt : '') : ''],
+      ['ผลสุ่มตรวจ', r.auditResult], ['ใบวางบิลร้าน', r.stmtNo ? `${r.stmtNo} · ${r.stmtBy} ${r.stmtAt}` : ''],
       ['ผลทดสอบหลังซ่อม', r.test ? h('b', { class: r.test === 'ใช้งานได้' ? 'ok' : 'bad' }, r.test) : ''],
       ['ส่งหลักฐานหลังซ่อม', r.fixedAt], ['เสมียนเห็นของจริง', r.seen],
       ['หมายเหตุตรวจรับ', r.recvNote],
@@ -726,11 +814,14 @@ async function viewPO() {
       ['รูปอะไหล่เก่าที่ถอดออก', r.oldPartImages || []],
       [(r.afterImages || []).length ? 'รูปเสมียนยืนยันสภาพ' : 'รูปหลังซ่อม', r.recvImages],
       ['รูปบิล/ใบเสร็จค่าซ่อม', r.billImages]]
+    : deliver ? [['รูปใบส่งของ / ใบกำกับภาษี', r.billImages], ['รูปของที่ร้านมาส่ง (ถ่ายที่โรงงาน)', r.recvImages],
+      ['รูปสุ่มตรวจ' + (r.auditBy ? ' — ' + r.auditBy : ''), r.auditImages || []]]
     : [['รูปบิลร้าน', r.billImages], ['รูปของที่ร้าน', r.goodsImages], ['รูปตอนรับของ', r.recvImages]]).filter((p) => p[1].length);
   if (photos.length || r.noParts) app.append(h('section', { class: 'card' }, h('h2', {}, '📸 รูปหลักฐาน'),
     ...photos.flatMap(([label, list]) => [h('div', { class: 'mini' }, label), linkThumbs(list)]),
     r.noParts ? h('div', { class: 'hint' }, '🔩 เสมียนระบุว่า: ไม่มีการเปลี่ยนอะไหล่') : null,
-    r.gps ? h('div', { class: 'hint' }, h('a', { href: r.gps.split(' ').pop(), target: '_blank' }, repair ? '📍 ดูตำแหน่งตอนถ่ายรูปก่อนซ่อม' : '📍 ดูตำแหน่งที่ร้านบนแผนที่')) : null));
+    r.gps ? h('div', { class: 'hint' }, h('a', { href: r.gps.split(' ').pop(), target: '_blank' },
+      repair ? '📍 ดูตำแหน่งตอนถ่ายรูปก่อนซ่อม' : deliver ? '📍 ดูตำแหน่งตอนรับของบนแผนที่' : '📍 ดูตำแหน่งที่ร้านบนแผนที่')) : null));
 
   // ปุ่มตามสิทธิ์
   const acts = h('div', { class: 'actions' });
@@ -751,7 +842,10 @@ async function viewPO() {
           if (n) run('approve1', { approve: false, note: n }); else toast('กรุณาเขียนเหตุผลที่ไม่อนุมัติ');
         } }, 'ไม่อนุมัติ')));
   }
-  if (can.print) acts.append(h('button', { class: 'btn blue full', onclick: () => openExternal(res.printUrl) },
+  // สุ่มตรวจ: คนที่สองไปดูของจริงที่ร้านมาส่ง
+  if (can.audit) acts.append(h('button', { class: 'btn primary full', style: 'background:#E07B00', onclick: () => go('audit', r.id) }, '🎲 ไปดูของจริง — บันทึกผลสุ่มตรวจ'),
+    h('div', { class: 'hint' }, 'นับของจริงให้ตรงกับใบส่งของ แล้วถ่ายรูปที่โรงงาน'));
+  if (can.print && !deliver) acts.append(h('button', { class: 'btn blue full', onclick: () => openExternal(res.printUrl) },
     r.prints ? `🖨️ พิมพ์ซ้ำ (จะขึ้น "สำเนา")` : '🖨️ พิมพ์' + w.doc),
     h('div', { class: 'hint' }, 'แนะนำให้เปิดจากคอมพิวเตอร์ที่ต่อเครื่องพิมพ์ (เปิด LINE บนคอมแล้วกดปุ่มนี้)'));
   if (can.buy) acts.append(h('button', { class: 'btn primary full', onclick: () => go('buy', r.id) }, w.start));
@@ -764,14 +858,15 @@ async function viewPO() {
     const cmt2 = h('textarea', { id: 'a2note', placeholder: 'เช่น ครั้งหน้าเทียบราคาอีกร้านก่อน' });
     acts.append(
       h('div', { class: 'info' }, '💵 ' + res.settlePreview.text),
+      r.status === ST.WAIT_AUDIT ? h('div', { class: 'warn' }, '🎲 ยังไม่มีใครไปสุ่มตรวจเกินเวลาที่กำหนด — ปิดได้ แต่ระบบจะติดข้อสังเกตว่าไม่มีคนตรวจ') : null,
       r.a1Note ? h('div', { class: 'warn' }, '💬 ความเห็นตอนอนุมัติ: ' + r.a1Note) : null,
       h('label', { for: 'a2note' }, '💬 ความเห็นก่อนปิดรายการ (ไม่ใส่ก็ได้)'), cmt2,
       h('div', { class: 'actions two' },
         h('button', { class: 'btn primary', onclick: () => run('approve2', { approve: true, note: cmt2.value.trim() }) }, '✅ ปิดรายการ'),
         h('button', { class: 'btn line', onclick: () => {
-          const n = cmt2.value.trim() || prompt('ส่งกลับให้ตรวจใหม่เพราะ');
-          if (n) run('approve2', { approve: false, note: n }); else toast('กรุณาเขียนเหตุผลที่ส่งกลับ');
-        } }, '↩️ ส่งกลับตรวจใหม่')));
+          const n = cmt2.value.trim() || prompt(deliver ? 'ให้คนอื่นไปตรวจของจริงเพราะ' : 'ส่งกลับให้ตรวจใหม่เพราะ');
+          if (n) run('approve2', { approve: false, note: n }); else toast('กรุณาเขียนเหตุผล');
+        } }, deliver ? '🎲 ให้คนอื่นไปตรวจ' : '↩️ ส่งกลับตรวจใหม่')));
   }
   // การเงินขั้นที่ 1 — จ่ายเงินเบิกล่วงหน้าก่อนออกไปซื้อ (แก้ยอดได้ถ้าจ่ายจริงไม่เท่ากับที่ขอเบิก)
   if (can.cash1) {
@@ -831,6 +926,7 @@ function openExternal(url) {
 async function viewBuy() {
   const res = await api('get', { id: state.id });
   const r = state.record = res.record;
+  if (isDeliver(r)) return viewDeliverArrive(res); // ใบสั่งให้ร้านมาส่ง — หน้าบันทึกรับของของเสมียน (ภาษาไทย)
   const render = () => {
     header(r.vendor, r.id);
     const app = $('app'); app.innerHTML = '';
@@ -1137,6 +1233,470 @@ async function viewReceive() {
   }, 'blue');
 }
 
+const fmtB = (n) => Math.round(Number(n) || 0).toLocaleString('th-TH');
+const kvList = (pairs) => h('dl', { class: 'kv' }, ...pairs.filter((p) => p[1] !== '' && p[1] != null).flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]));
+
+/* ================== ใบสั่งให้ร้านมาส่ง: คนสั่งบันทึกรับของเอง ==================
+ * ถ่ายรูปใบส่งของ + ของที่โรงงาน (มีพิกัด) ใส่ยอดตามบิลและราคาต่อหน่วย
+ * ระบบเทียบราคาครั้งก่อนให้เห็นทันที แล้วเซิร์ฟเวอร์ค่อยสุ่มว่าต้องให้คนอื่นมาดูของจริงไหม
+ */
+function viewDeliverArrive(res) {
+  const r = res.record;
+  header('รับของที่ร้านมาส่ง', `${r.id} · ${r.vendor}`, 'blue');
+  const app = $('app'); app.innerHTML = '';
+  if (!res.can.buy) {
+    app.append(h('div', { class: 'card done' }, h('div', { class: 'ic' }, '✅'), h('h1', {}, stText(r)), h('div', { class: 'id' }, r.id),
+      h('button', { class: 'btn line', onclick: () => go('po', r.id) }, 'ดูรายละเอียดใบ')));
+    return setBar('', null);
+  }
+  const order = r.items.filter((it) => !it.extra);
+  const last = res.lastPrices || [];
+  const pct = Number(res.pricePct) || 2;
+  const lines = order.map(() => ({ received: '', price: '' }));
+
+  app.append(h('section', { class: 'card' }, h('h2', {}, r.id, badge(r)),
+    kvList([['ร้าน', r.vendor], ['แผนก', r.dept], ['ร้านนัดส่ง', r.dueAt + (r.lateDays ? ` (เลยนัด ${r.lateDays} วัน)` : '')],
+      ['อนุมัติ', r.a1By ? `${r.a1By} · ${r.a1At}` : ''], ['ความเห็นผู้บริหาร', r.a1Note]]),
+    h('div', { class: 'info' }, '🎲 กดบันทึกแล้ว ระบบจะสุ่มว่าใบนี้ต้องให้คนอื่นมาดูของจริงหรือไม่ — เก็บของไว้ให้ตรวจก่อนนำไปใช้')));
+
+  const step = (ic, title, sub, key) => h('section', { class: 'card' },
+    h('div', { class: 'step' }, h('div', { class: 'ic' }, ic), h('div', { class: 'tx' }, title, h('div', { class: 'sub' }, sub))),
+    h('div', { class: 'thumbs', id: 'th_' + key, style: 'margin-top:10px' }), h('button', { class: 'btn camera bigcam', 'data-cam': key }, '📷 ถ่ายรูป'));
+  app.append(
+    step('🧾', '1. ถ่ายรูปใบส่งของ / ใบกำกับภาษี', 'ให้เห็นเลขที่บิล ยอดเงิน และเลข PO ที่ร้านเขียน', 'bill'),
+    step('📦', '2. ถ่ายรูปของที่ร้านมาส่ง', 'ถ่ายที่โรงงาน วางของทั้งหมดคู่กับใบส่งของ', 'goods'));
+
+  const sumBox = h('div');
+  const billNo = h('input', { placeholder: 'เช่น TD6912-094', autocomplete: 'off' });
+  const total = h('input', { type: 'number', inputmode: 'decimal', min: '0', step: '0.01', placeholder: '0.00' });
+  const preVat = h('input', { type: 'number', inputmode: 'decimal', min: '0', step: '0.01', placeholder: 'ไม่ใส่ก็ได้' });
+  const vat = h('input', { type: 'number', inputmode: 'decimal', min: '0', step: '0.01', placeholder: 'ไม่ใส่ก็ได้' });
+  const discount = h('input', { type: 'number', inputmode: 'decimal', min: '0', step: '0.01', placeholder: '0.00' });
+  // สูตรเดียวกับ deliverReview_() ฝั่งเซิร์ฟเวอร์: (ราคา × จำนวน) − ส่วนลด ต้องเท่ายอดรวม หรือเท่ายอดก่อนภาษี
+  const update = () => {
+    const sum = order.reduce((s, _, i) => s + (Number(lines[i].received) || 0) * (Number(lines[i].price) || 0), 0);
+    const net = sum - (Number(discount.value) || 0);
+    const tt = Number(total.value) || 0; const pv = Number(preVat.value) || 0;
+    sumBox.innerHTML = '';
+    sumBox.append(h('div', { class: 'hint' }, `ราคารวมจากรายการ ${fmt(sum)} บาท${Number(discount.value) ? ` − ส่วนลด ${fmt(discount.value)} = ${fmt(net)} บาท` : ''}`));
+    if (total.value !== '' && Math.abs(net - tt) > 1 && !(preVat.value !== '' && Math.abs(net - pv) <= 1)) {
+      sumBox.append(h('div', { class: 'warn' }, `⚠️ ราคารวมรายการ ${fmt(net)} ไม่ตรงกับยอดบิล ${fmt(tt)} — ถ้ามีส่วนลดท้ายบิล ให้ใส่ในช่องส่วนลด ไม่งั้นระบบจะติดข้อสังเกตและบังคับสุ่มตรวจ`));
+    } else if (total.value !== '' && sum > 0) {
+      sumBox.append(h('div', { class: 'ok', style: 'font-size:13px' }, '✓ ราคารวมตรงกับยอดบิล'));
+    }
+    if (preVat.value !== '' && vat.value !== '' && total.value !== '' && Math.abs(pv + (Number(vat.value) || 0) - tt) > 1) {
+      sumBox.append(h('div', { class: 'warn' }, '⚠️ ยอดก่อนภาษี + ภาษี ไม่เท่ากับยอดรวม'));
+    }
+  };
+  [total, preVat, vat, discount].forEach((x) => (x.oninput = () => { x.classList.remove('invalid'); update(); }));
+  const calcVat = h('button', { type: 'button', class: 'btn ghost full', style: 'margin-top:8px', onclick: () => {
+    const tt = Number(total.value);
+    if (!(tt > 0)) return toast('ใส่ยอดรวมก่อน');
+    const pv = Math.round((tt / 1.07) * 100) / 100;
+    preVat.value = pv.toFixed(2); vat.value = (Math.round((tt - pv) * 100) / 100).toFixed(2); update();
+  } }, '🧮 แยกภาษี 7% จากยอดรวม');
+  app.append(h('section', { class: 'card' }, h('h2', {}, '3. ยอดตามบิล'),
+    h('label', {}, 'เลขที่ใบส่งของ / ใบกำกับภาษี *'), billNo,
+    h('label', {}, 'ยอดรวมทั้งสิ้น (บาท) *'), total,
+    h('div', { class: 'row2' }, h('div', {}, h('label', {}, 'ยอดก่อนภาษี'), preVat), h('div', {}, h('label', {}, 'ภาษีมูลค่าเพิ่ม'), vat)),
+    calcVat,
+    h('label', {}, 'ส่วนลดท้ายบิล (ถ้ามี)'), discount,
+    h('div', { class: 'hint' }, 'ใส่ยอดตามบิลจริง ราคาต่อหน่วยในข้อ 4 ให้ใส่แบบเดียวกับในบิล (รวมหรือไม่รวมภาษีก็ได้ ระบบเทียบให้ทั้งสองแบบ)')));
+
+  const itemSec = h('section', { class: 'card' }, h('h2', {}, '4. นับของ + ราคาต่อหน่วยตามบิล ', h('span', { class: 'req' }, '* ทุกรายการ')));
+  order.forEach((it, i) => {
+    const rec = h('input', { type: 'number', inputmode: 'decimal', min: '0', step: 'any', placeholder: 'ได้รับจริง' });
+    const price = h('input', { type: 'number', inputmode: 'decimal', min: '0', step: '0.01', placeholder: 'ราคา/หน่วย' });
+    const lp = last[i];
+    const out = h('div', { class: 'res' });
+    const upd = () => {
+      rec.classList.remove('invalid'); price.classList.remove('invalid');
+      lines[i].received = rec.value; lines[i].price = price.value;
+      const parts = [];
+      if (rec.value !== '') {
+        const d = Number(rec.value) - it.qty;
+        parts.push(h('span', { class: d === 0 ? 'ok' : 'bad' }, d === 0 ? '✓ ครบ' : d < 0 ? `ขาด ${fmtN(-d)}` : `เกิน ${fmtN(d)}`));
+      }
+      if (price.value !== '' && lp && Number(price.value) > lp.price * (1 + pct / 100)) {
+        parts.push(h('span', { class: 'bad' }, `  ·  แพงกว่าครั้งก่อน ${Math.round((Number(price.value) / lp.price - 1) * 1000) / 10}%`));
+      }
+      if (rec.value !== '' && price.value !== '') parts.push(`  ·  ${fmt(Number(rec.value) * Number(price.value))} บาท`);
+      out.innerHTML = ''; out.append(...parts); update();
+    };
+    rec.oninput = upd; price.oninput = upd;
+    itemSec.append(h('div', { class: 'item rline' },
+      h('div', { class: 'head' }, h('div', {}, it.name), h('span', {}, `สั่ง ${fmtN(it.qty)} ${it.unit}`)),
+      h('div', { class: 'hint' }, lp ? `ครั้งก่อน ${fmt(lp.price)} บาท/${it.unit || 'หน่วย'} (${lp.id}${lp.at ? ' · ' + lp.at : ''})` : 'ยังไม่เคยซื้อรายการนี้จากร้านนี้'),
+      h('div', { class: 'g3' }, rec, price), out));
+  });
+  itemSec.append(h('button', { class: 'btn ghost full', onclick: () => itemSec.querySelectorAll('.rline').forEach((el, i) => {
+    const inp = el.querySelector('input'); inp.value = order[i].qty; inp.oninput();
+  }) }, '✓ ได้รับครบทุกรายการ'), sumBox);
+  const note = h('textarea', { placeholder: 'เช่น ร้านลดท้ายบิล 20 บาท / ขาด 1 ถัง ร้านส่งตามพรุ่งนี้' });
+  app.append(itemSec, h('section', { class: 'card' }, h('label', {}, 'หมายเหตุ'), note),
+    h('div', { id: 'gps', class: 'gps' }, '📍 ' + t('gpsWait')));
+  ['bill', 'goods'].forEach(renderThumbs);
+  bindCameraButtons({ bill: 'ใบส่งของ', goods: 'ของที่ร้านมาส่ง' });
+  showGps(); requestLocation(); update();
+
+  setBar('✅ บันทึกรับของ', async () => {
+    document.querySelectorAll('.invalid').forEach((x) => x.classList.remove('invalid'));
+    const errs = []; let first = null;
+    const bad = (el, msg) => { if (el) el.classList.add('invalid'); errs.push(msg); first = first || el; };
+    if (!state.photos.bill.length) bad(document.querySelector('[data-cam=bill]'), 'รูปใบส่งของ');
+    if (!state.photos.goods.length) bad(document.querySelector('[data-cam=goods]'), 'รูปของที่มาส่ง');
+    if (!billNo.value.trim()) bad(billNo, 'เลขที่ใบส่งของ');
+    if (!(Number(total.value) > 0)) bad(total, 'ยอดรวม');
+    itemSec.querySelectorAll('.rline').forEach((el, i) => {
+      const [a, b] = el.querySelectorAll('input');
+      if (lines[i].received === '' || Number(lines[i].received) < 0) bad(a, 'จำนวนที่ได้รับ');
+      if (Number(lines[i].received) > 0 && !(Number(lines[i].price) > 0)) bad(b, 'ราคาต่อหน่วย');
+    });
+    const mismatch = order.some((it, i) => Number(lines[i].received) !== it.qty);
+    if (!first && mismatch && !note.value.trim()) bad(note, 'หมายเหตุ (ได้ของไม่ครบ/เกิน)');
+    if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); return toast('กรุณาใส่: ' + [...new Set(errs)].join(', '), 4000); }
+    if (!state.location) await requestLocation();
+    $('submitBtn').disabled = true; overlay(true, 'กำลังบันทึกรับของ…');
+    try {
+      const x = await api('bought', { data: {
+        id: r.id, location: state.location, billImages: state.photos.bill, goodsImages: state.photos.goods,
+        billNo: billNo.value.trim(), billTotal: Number(total.value), preVat: preVat.value, vat: vat.value, discount: discount.value,
+        note: note.value.trim(),
+        lines: lines.map((l) => ({ received: Number(l.received), price: Number(l.price) || 0 })),
+      } });
+      showDone(x.audit ? '🎲' : '✅', x.audit ? 'บันทึกแล้ว — ใบนี้ต้องสุ่มตรวจ' : 'บันทึกรับของแล้ว', r.id,
+        x.audit ? `${x.auditText}\n${x.auditor ? 'ระบบแจ้ง ' + x.auditor + ' ให้มาดูของจริงแล้ว' : 'รอคนอื่นมาดูของจริง'}\nเก็บของไว้ให้ตรวจก่อนนำไปใช้`
+          : `${x.result}\nไม่ถูกสุ่มตรวจ — รอผู้บริหารปิดรายการ`);
+    } catch (err) { toast('บันทึกไม่สำเร็จ: ' + err.message, 5000); }
+    finally { overlay(false); $('submitBtn').disabled = false; }
+  }, 'blue');
+}
+
+/* ================== สุ่มตรวจ: คนที่สองไปดูของจริง ================== */
+async function viewAudit() {
+  const res = await api('get', { id: state.id });
+  const r = state.record = res.record;
+  header('สุ่มตรวจ ' + r.id, r.vendor, 'purple');
+  const app = $('app'); app.innerHTML = '';
+  if (!res.can.audit) {
+    const waiting = r.status === ST.WAIT_AUDIT;
+    app.append(h('div', { class: 'card done' }, h('div', { class: 'ic' }, waiting ? '🔒' : '✅'),
+      h('h1', {}, waiting ? ((res.can.why && res.can.why.audit) || 'คุณตรวจใบนี้ไม่ได้') : 'ใบนี้ไม่ต้องตรวจแล้ว'), h('div', { class: 'id' }, r.id),
+      h('p', { class: 'hint', style: 'white-space:pre-line' }, r.auditBy ? `ตรวจโดย ${r.auditBy} · ${r.auditAt}\n${r.auditResult}` : stText(r)),
+      h('button', { class: 'btn line', onclick: () => go('po', r.id) }, 'ดูรายละเอียดใบ')));
+    return setBar('', null);
+  }
+  let result = '';
+  app.append(h('section', { class: 'card' }, h('h2', {}, '🎲 ใบนี้ถูกสุ่มตรวจ'),
+    kvList([['เหตุที่ตรวจ', r.audit], ['คนสั่ง/รับของ', r.buyer], ['ของมาถึง', r.receivedAt], ['ใบส่งของเลขที่', r.billNo], ['ยอดตามบิล', fmt(r.total) + ' บาท']]),
+    h('div', { class: 'info' }, 'ไปดูของจริงที่โรงงาน นับให้ตรงกับใบส่งของ แล้วถ่ายรูปของคู่กับใบส่งของ'),
+    flagsBox(r.flags)));
+  app.append(h('section', { class: 'card' }, h('h2', {}, '📦 ของที่ต้องมี'),
+    h('table', { class: 'items' }, h('tr', {}, h('th', {}, 'รายการ'), h('th', { class: 'r' }, 'สั่ง'), h('th', { class: 'r' }, 'คนรับบันทึกว่าได้')),
+      ...r.items.filter((it) => !it.extra).map((it) => h('tr', {}, h('td', {}, it.name), h('td', { class: 'r' }, `${fmtN(it.qty)} ${it.unit}`),
+        h('td', { class: 'r ' + (it.result === 'ครบ' ? 'ok' : 'bad') }, it.received == null ? '-' : `${fmtN(it.received)} ${it.unit}`))))));
+  app.append(h('section', { class: 'card' }, h('h2', {}, '📸 รูปที่คนรับของถ่ายไว้'),
+    h('div', { class: 'mini' }, 'ใบส่งของ'), linkThumbs(r.billImages), h('div', { class: 'mini' }, 'ของที่มาส่ง'), linkThumbs(r.recvImages)));
+  const seg = h('div', { class: 'seg' }, h('div', { class: 'chip', 'data-v': 'ok' }, '✓ ตรงกับใบส่งของ'), h('div', { class: 'chip', 'data-v': 'bad' }, '✗ ไม่ครบ / ไม่ตรง'));
+  seg.querySelectorAll('.chip').forEach((c) => (c.onclick = () => {
+    seg.classList.remove('invalid'); seg.querySelectorAll('.chip').forEach((x) => x.classList.remove('on', 'bad'));
+    c.classList.add('on'); if (c.dataset.v === 'bad') c.classList.add('bad'); result = c.dataset.v;
+  }));
+  const note = h('textarea', { placeholder: 'เช่น นับได้ 2 ถังครบ / ขาด 1 ถัง' });
+  app.append(h('section', { class: 'card' }, h('h2', {}, '📷 รูปของจริงที่คุณเห็น ', h('span', { class: 'req' }, '*')),
+      h('div', { class: 'thumbs', id: 'th_audit' }), h('button', { class: 'btn camera bigcam', 'data-cam': 'audit' }, '📷 ถ่ายรูปของจริง')),
+    h('section', { class: 'card' }, h('h2', {}, 'ผลการตรวจ ', h('span', { class: 'req' }, '*')), seg,
+      h('label', {}, 'หมายเหตุ (ถ้าไม่ตรง ต้องเขียน)'), note),
+    h('div', { id: 'gps', class: 'gps' }, '📍 ' + t('gpsWait')));
+  renderThumbs('audit'); bindCameraButtons({ audit: 'สุ่มตรวจ' }); showGps(); requestLocation();
+  setBar('✅ บันทึกผลสุ่มตรวจ', async () => {
+    if (!state.photos.audit.length) { document.querySelector('[data-cam=audit]').scrollIntoView({ behavior: 'smooth', block: 'center' }); return toast('กรุณาถ่ายรูปของจริง', 4000); }
+    if (!result) { seg.classList.add('invalid'); seg.scrollIntoView({ behavior: 'smooth', block: 'center' }); return toast('กรุณาเลือกผลการตรวจ', 4000); }
+    if (result === 'bad' && !note.value.trim()) { note.classList.add('invalid'); note.focus(); return toast('กรุณาเขียนว่าไม่ตรงอย่างไร', 4000); }
+    if (!state.location) await requestLocation();
+    $('submitBtn').disabled = true; overlay(true, 'กำลังบันทึกผลสุ่มตรวจ…');
+    try {
+      const x = await api('audit', { data: { id: r.id, location: state.location, images: state.photos.audit, result, note: note.value.trim() } });
+      showDone(x.good ? '✅' : '⚠️', 'บันทึกผลสุ่มตรวจแล้ว', r.id, x.message + '\nรอผู้บริหารปิดรายการ');
+    } catch (err) { toast('บันทึกไม่สำเร็จ: ' + err.message, 5000); }
+    finally { overlay(false); $('submitBtn').disabled = false; }
+  });
+}
+
+/* ================== สรุปค่าใช้จ่ายรายเดือน (ผู้บริหาร / การเงิน) ==================
+ * ยอดรวม · ต้องระวัง · แนวโน้ม 12 เดือน · แยกแผนก · แยกร้าน — แตะแถวไหนเห็นรายการใบของแถวนั้น
+ */
+async function viewExpense() {
+  const u = state.me.user;
+  if (!(u.isExec || u.isCash)) throw new Error('เฉพาะผู้บริหารและการเงินเท่านั้น');
+  header('สรุปค่าใช้จ่ายรายเดือน', 'นับตามวันที่รับของ · ยอดรวมภาษี');
+  const app = $('app');
+  const LV = { red: 'ผิดปกติ', orange: 'เฝ้าดู', new: 'ใหม่', stmt: 'ใบวางบิล' };
+  const pctTxt = (c, base) => (base > 0 ? `${c >= base ? '+' : ''}${Math.round((c / base - 1) * 100)}%` : '');
+  const load = async (month) => {
+    app.innerHTML = '<div class="center">กำลังคำนวณ…</div>';
+    try { draw(await api('expense', { data: { month: month || state.expMonth || '' } })); }
+    catch (err) { app.innerHTML = ''; app.append(h('div', { class: 'center' }, '⚠️ ' + err.message)); }
+  };
+
+  function draw(x) {
+    state.expMonth = x.month;
+    app.innerHTML = '';
+    const T = x.total;
+    const same = x.isCur ? ` (1–${x.cutDay})` : '';
+    const drillBox = h('div');
+    const drillTo = (type, name) => {
+      const list = x.rows.filter((p) => (type === 'dept' ? p.dept : p.vendor) === name);
+      const sum = list.reduce((s, p) => s + p.total, 0);
+      drillBox.innerHTML = '';
+      drillBox.append(h('div', { class: 'group' }, h('span', {}, `${type === 'dept' ? 'แผนก' : 'ร้าน'} ${name} — ${x.monthLabel}`),
+        h('span', {}, `${list.length} ใบ · ${fmtB(sum)} บาท`)));
+      if (!list.length) drillBox.append(h('div', { class: 'empty' }, 'ไม่มีใบในเดือนนี้'));
+      list.forEach((p) => drillBox.append(h('div', { class: 'po', onclick: () => go('po', p.id) },
+        h('div', { class: 'r1' }, h('span', { class: 'id' }, (p.flagged ? '⚠️ ' : '') + ((KW[p.kind] || KW[KIND.BUY]).ic + ' ') + p.id), h('b', {}, fmt(p.total) + ' บาท')),
+        h('div', { class: 'v' }, type === 'dept' ? p.vendor : (p.dept || '-')),
+        h('div', { class: 'm' }, `รับของ ${p.date} · ${p.status}`))));
+      drillBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    app.append(h('div', { class: 'chips', style: 'margin:4px 0 12px' }, ...x.months.map((m) => h('div', {
+      class: 'chip' + (m.key === x.month ? ' on' : ''), onclick: () => load(m.key) }, m.label))));
+
+    const kpi = (label, val, sub, cls) => h('div', { class: 'kpi' }, h('div', { class: 'l' }, label), h('div', { class: 'n' }, val),
+      sub ? h('div', { class: 'd ' + (cls || '') }, sub) : null);
+    app.append(h('section', { class: 'card' },
+      h('div', { class: 'kpis' },
+        kpi(x.monthLabel + (x.isCur ? ' ถึงวันนี้' : ''), fmtB(T.cur), `${fmtN(T.count)} ใบ`),
+        kpi('เดือนก่อน' + same, T.prev == null ? '—' : fmtB(T.prev), T.prev ? pctTxt(T.cur, T.prev) : '', T.cur > (T.prev || 0) ? 'up' : 'down'),
+        kpi(`เฉลี่ย ${x.histMonths} เดือน` + same, x.histMonths ? fmtB(T.avg) : '—', T.avg ? pctTxt(T.cur, T.avg) : '', T.cur > T.avg ? 'up' : 'down')),
+      x.projection ? h('div', { class: 'hint', style: 'margin-top:8px' }, `คาดว่าทั้งเดือนจะอยู่ราว ${fmtB(x.projection)} บาท (คิดจากอัตราใช้จ่ายถึงวันนี้)`) : null,
+      x.isCur ? h('div', { class: 'hint' }, `เดือนนี้ยังไม่จบ — ตัวเลขเปรียบเทียบใช้ช่วงวันที่ 1–${x.cutDay} ของทุกเดือน`) : null,
+      x.partialStart ? h('div', { class: 'hint' }, `เริ่มใช้ระบบเดือน ${x.startLabel} — เดือนแรกยอดไม่เต็มเดือน`) : null,
+      x.histMonths < 2 ? h('div', { class: 'warn' }, `ข้อมูลย้อนหลังที่ใช้เทียบได้มี ${x.histMonths} เดือน — ระบบเริ่มเตือนเมื่อมีครบ 2 เดือน · ใส่ยอดย้อนหลังในชีต "ยอดย้อนหลัง" แล้วจะเทียบได้ทันที`) : null));
+
+    const alerts = h('section', { class: 'card' }, h('h2', {}, '⚠️ ต้องระวัง'));
+    if (!x.alerts.length) alerts.append(h('div', { class: 'empty' }, x.histMonths < 2 ? 'ยังไม่มีข้อมูลพอให้เทียบ' : '✅ ไม่มีค่าใช้จ่ายที่สูงผิดปกติ'));
+    x.alerts.forEach((a) => {
+      const stmt = a.type === 'stmt';
+      alerts.append(h('div', { class: 'arow', onclick: () => (stmt ? go('stmt') : drillTo(a.type, a.name)) },
+        h('span', {}, h('span', { class: 'tag ' + (stmt ? 'stmt' : a.level) }, LV[stmt ? 'stmt' : a.level]),
+          (a.type === 'dept' ? 'แผนก' : '') + a.name, a.detail ? h('div', { class: 'hint' }, a.detail) : null),
+        h('span', { class: stmt || a.level === 'new' ? '' : 'up', style: 'white-space:nowrap' },
+          stmt ? '›' : a.level === 'new' ? fmtB(a.cur) : pctTxt(a.cur, a.avg || a.prev))));
+    });
+    app.append(alerts);
+
+    const max = Math.max(1, ...x.trend.map((m) => m.total || 0), x.trendAvg || 0);
+    const tr = h('div', { class: 'trend' });
+    x.trend.forEach((m) => tr.append(h('div', {
+      class: 'col' + (m.key === x.month ? ' sel' : '') + (m.kind === 'mtd' ? ' mtd' : ''),
+      title: `${m.label}: ${m.total == null ? 'ไม่มีข้อมูล' : fmt(m.total) + ' บาท'}`, onclick: () => (m.total == null ? null : load(m.key)),
+    }, h('div', { class: 'tbar', style: `height:${m.total ? Math.max(2, (m.total / max) * 100) : 0}%;` +
+      (m.kind === 'baseline' || m.kind === 'partial' ? 'background:#C9CED6' : '') }))));
+    if (x.trendAvg) tr.append(h('div', { class: 'avg', style: `bottom:${(x.trendAvg / max) * 100}%` }));
+    app.append(h('section', { class: 'card' }, h('h2', {}, '📈 ยอดรวมรายเดือน'),
+      h('div', { class: 'hint' }, `แท่งเข้ม = เดือนที่เลือก${x.trendAvg ? ` · เส้นประ = เฉลี่ย ${fmtB(x.trendAvg)} บาท` : ''} · แท่งเทา = ยอดย้อนหลัง/เดือนแรก`),
+      tr, h('div', { class: 'tlab' }, ...x.trend.map((m) => h('div', {}, m.label.split(' ')[0])))));
+
+    const dimCard = (title, list, type) => {
+      const card = h('section', { class: 'card' }, h('h2', {}, title),
+        h('div', { class: 'hint' }, `เส้นประ = เฉลี่ยเดือนก่อน ๆ · แตะเพื่อดูรายการใบ`));
+      if (!list.length) { card.append(h('div', { class: 'empty' }, 'ไม่มีค่าใช้จ่าย')); return card; }
+      let rows = list;
+      if (type === 'vendor' && list.length > 10) {
+        const rest = list.slice(9);
+        const add = (k) => rest.reduce((s, r) => s + (r[k] || 0), 0);
+        rows = list.slice(0, 9).concat([{ name: `ร้านอื่น ๆ (${rest.length} ร้าน)`, cur: add('cur'), avg: add('avg'), count: add('count'), prev: null, level: '', other: true }]);
+      }
+      const mx = Math.max(1, ...rows.map((r) => Math.max(r.cur, r.avg)));
+      rows.forEach((r) => card.append(h('div', { class: 'drow', onclick: () => (r.other ? null : drillTo(type, r.name)) },
+        h('div', { class: 'h' }, h('span', {}, r.level ? h('span', { class: 'tag ' + r.level }, LV[r.level]) : null, r.name), h('b', {}, fmtB(r.cur))),
+        h('div', { class: 'track' }, h('div', { class: 'fill ' + (r.level || ''), style: `width:${(r.cur / mx) * 100}%` }),
+          r.avg > 0 ? h('div', { class: 'mark', style: `left:${(r.avg / mx) * 100}%` }) : null),
+        h('div', { class: 'sub' }, [`${fmtN(r.count)} ใบ`,
+          r.avg > 0 ? `เฉลี่ย ${fmtB(r.avg)} (${pctTxt(r.cur, r.avg)})` : x.histMonths >= 2 && !r.other ? 'ไม่เคยมีใน 6 เดือนก่อน' : '',
+          r.prev != null ? `เดือนก่อน ${fmtB(r.prev)}` : ''].filter(Boolean).join(' · ')))));
+      return card;
+    };
+    app.append(dimCard('🏭 แยกตามแผนก', x.depts, 'dept'), dimCard('🏪 แยกตามร้านค้า', x.vendors, 'vendor'), drillBox);
+  }
+  await load();
+}
+
+/* ================== เทียบใบวางบิลสิ้นเดือน (การเงิน / ผู้บริหาร) ==================
+ * สิ้นเดือนร้านส่ง "ใบวางบิล" มา = กระดาษสรุปว่าเดือนนี้ส่งของให้กี่บิล รวมเท่าไหร่
+ * หน้านี้ให้การเงินถือกระดาษนั้นมาเทียบกับใบที่รับของจริงในระบบ ก่อนจ่ายเงิน
+ *   มีในระบบ ไม่มีในกระดาษ = ร้านไม่รู้จักบิลนี้ (อาจเป็นบิลปลอม)
+ *   มีในกระดาษ ไม่มีในระบบ = มีคนสั่งนอกระบบ
+ */
+const STMT_STEPS = ['เลือกเดือนและร้าน ตามหัวใบวางบิล', 'ถือกระดาษไว้ ติ๊กบิลบนจอที่มีในกระดาษ',
+  'บิลในกระดาษที่หาบนจอไม่เจอ ให้เพิ่มไว้', 'ใส่เลขที่และยอดรวมตามกระดาษ ดูผล แล้วบันทึก'];
+function stmtGuide(active) {
+  return h('section', { class: 'card', style: 'background:#F4F7FB' },
+    h('h2', {}, '🧾 เทียบใบวางบิลคืออะไร'),
+    h('div', { style: 'font-size:14px' }, 'สิ้นเดือนร้านส่งใบวางบิล (กระดาษสรุปบิลทั้งเดือน) มาเก็บเงิน ก่อนจ่าย ให้เทียบกับของที่รับเข้ามาจริงในระบบ — ตรงกันจ่ายได้ ไม่ตรงระบบจะบอกว่าต้องถามใคร'),
+    h('div', { class: 'steps' }, ...STMT_STEPS.map((s, i) => h('div', { class: 'sstep' + (active.includes(i + 1) ? ' on' : '') },
+      h('span', { class: 'n' }, String(i + 1)), h('span', {}, s)))));
+}
+async function viewStmt() {
+  const u = state.me.user;
+  if (!(u.isExec || u.isCash)) throw new Error('เฉพาะการเงินและผู้บริหารเท่านั้น');
+  header('เทียบใบวางบิล', 'เทียบใบวางบิลสิ้นเดือนของร้าน กับของที่รับจริงในระบบ');
+  const app = $('app');
+  const st = state.stmt || (state.stmt = { month: '', vendor: '' });
+  const load = async () => {
+    app.innerHTML = '<div class="center">กำลังโหลด…</div>'; setBar('', null);
+    try { draw(await api('stmt', { data: { month: st.month, vendor: st.vendor } })); }
+    catch (err) { app.innerHTML = ''; app.append(h('div', { class: 'center' }, '⚠️ ' + err.message)); }
+  };
+  function draw(x) {
+    st.month = x.month;
+    app.innerHTML = '';
+    app.append(stmtGuide(st.vendor ? [2, 3, 4] : [1]),
+      h('section', { class: 'card' }, h('h2', {}, '① เดือนที่รับของ'),
+        h('div', { class: 'chips' }, ...x.months.map((m) => h('div', {
+          class: 'chip' + (m.key === x.month ? ' on' : ''), onclick: () => { st.month = m.key; st.vendor = ''; load(); } }, m.label))),
+        h('div', { class: 'hint' }, 'เลือกเดือนตามที่เขียนบนใบวางบิล — แสดงเฉพาะใบวางบิล (เครดิต) ที่รับของแล้ว')));
+    if (!st.vendor) {
+      const card = h('section', { class: 'card' }, h('h2', {}, '① เลือกร้านที่ส่งใบวางบิลมา'));
+      if (!x.vendors.length) card.append(h('div', { class: 'empty' }, 'ไม่มีใบวางบิลในเดือนนี้'));
+      x.vendors.forEach((v) => {
+        const done = v.count && v.matched >= v.count;
+        card.append(h('div', { class: 'arow', onclick: () => { st.vendor = v.name; load(); } },
+          h('span', {}, v.name, h('div', { class: 'hint' }, [`${v.count} ใบ · ${fmt(v.total)} บาท`,
+            v.carry ? `+ ค้างจากเดือนก่อน ${v.carry} ใบ` : ''].filter(Boolean).join(' · '))),
+          h('span', { style: 'white-space:nowrap' }, h('span', { class: 'tag ' + (done ? 'new' : 'orange') },
+            done ? 'เทียบแล้ว' : v.matched ? `เทียบแล้ว ${v.matched}/${v.count}` : 'ยังไม่ได้เทียบ'), ' ›')));
+      });
+      return app.append(card);
+    }
+
+    const rows = x.rows || [];
+    const own = rows.filter((r) => r.own);
+    const ticks = rows.map(() => false);
+    const extras = [];
+    const stmtNo = h('input', { placeholder: 'เลขที่บนหัวใบวางบิล', autocomplete: 'off' });
+    const stmtTotal = h('input', { type: 'number', inputmode: 'decimal', min: '0', step: '0.01', placeholder: '0.00' });
+    const note = h('textarea', { placeholder: 'หมายเหตุ (ไม่ใส่ก็ได้) เช่น โทรถามร้านแล้ว ร้านลืมใส่บิล 012' });
+    const result = h('div');
+
+    // ② ติ๊กบิลที่มีในกระดาษ
+    const list = h('section', { class: 'card' }, h('h2', {}, `② ${st.vendor} — ${x.monthLabel}`),
+      h('button', { class: 'btn line', style: 'margin-bottom:6px', onclick: () => { st.vendor = ''; load(); } }, '‹ เปลี่ยนร้าน'),
+      h('div', { class: 'hint' }, 'ไล่ดูกระดาษทีละบรรทัด เจอเลขบิลไหนตรงกับบนจอ ให้ติ๊ก ✓'));
+    if (!rows.length) list.append(h('div', { class: 'empty' }, 'ไม่มีใบในระบบของร้านนี้'));
+    rows.forEach((r, i) => {
+      const cb = h('input', { type: 'checkbox' });
+      cb.onchange = () => { ticks[i] = cb.checked; update(); };
+      const tags = [r.carry ? h('span', { class: 'tag orange' }, 'ค้างจาก ' + r.carryLabel) : null,
+        r.stmtNo && !r.carry ? h('span', { class: 'tag new' }, 'เคยเทียบกับ ' + r.stmtNo) : null];
+      list.append(h('label', { class: 'ckrow' }, cb,
+        h('span', {}, h('b', {}, r.billNo || '(ไม่มีเลขบิล)'), ' ', ...tags,
+          h('div', { class: 'hint' }, `${r.id} · รับของ ${r.receivedAt} · ${r.by}${r.own ? ' · 🔒 ใบของคุณ' : ''}`)),
+        h('b', {}, fmt(r.total))));
+    });
+    if (rows.length) list.append(h('button', { class: 'btn ghost full', style: 'margin-top:8px', onclick: () => {
+      list.querySelectorAll('.ckrow input').forEach((cb, i) => { cb.checked = true; ticks[i] = true; }); update();
+    } }, '✓ มีในกระดาษครบทุกใบ'));
+
+    // ③ บิลที่มีในกระดาษแต่ไม่มีในระบบ
+    const extraBox = h('div');
+    const renderExtras = () => {
+      extraBox.innerHTML = '';
+      extras.forEach((e, i) => {
+        const no = h('input', { placeholder: 'เลขที่บิล', value: e.billNo, autocomplete: 'off' });
+        const amt = h('input', { type: 'number', inputmode: 'decimal', min: '0', step: '0.01', placeholder: 'ยอด (บาท)', value: e.amount });
+        no.oninput = () => { e.billNo = no.value; no.classList.remove('invalid'); update(); };
+        amt.oninput = () => { e.amount = amt.value; amt.classList.remove('invalid'); update(); };
+        extraBox.append(h('div', { class: 'item', style: 'border-color:#F0B400' }, h('div', { class: 'g3', style: 'margin-top:0' }, no, amt),
+          h('button', { class: 'del', 'aria-label': 'ลบ', onclick: () => { extras.splice(i, 1); renderExtras(); update(); } }, '×')));
+      });
+    };
+    const extraCard = h('section', { class: 'card' }, h('h2', {}, '③ บิลในกระดาษ ที่หาบนจอไม่เจอ'),
+      h('div', { class: 'hint' }, 'ถ้าไม่มี ข้ามได้เลย'), extraBox,
+      h('button', { class: 'btn line full', style: 'margin-top:6px', onclick: () => { extras.push({ billNo: '', amount: '' }); renderExtras(); update(); } }, '+ เพิ่มบิลที่ไม่มีในระบบ'));
+
+    // ④ ใบวางบิลของร้าน + ผลการเทียบ
+    const totalCard = h('section', { class: 'card' }, h('h2', {}, '④ ใบวางบิลของร้าน'),
+      h('div', { class: 'row2' }, h('div', {}, h('label', {}, 'เลขที่ใบวางบิล *'), stmtNo), h('div', {}, h('label', {}, 'ยอดรวมตามกระดาษ *'), stmtTotal)),
+      result, h('label', {}, 'หมายเหตุ'), note,
+      own.length ? h('div', { class: 'warn' }, `🔒 คุณเป็นคนสั่ง/ซื้อใบ ${own.map((r) => r.id).join(', ')} — ให้การเงินหรือผู้บริหารคนอื่นเทียบร้านนี้แทน`) : null);
+
+    // ผลการเทียบ — สูตรเดียวกับ stmtCompute_() ฝั่งเซิร์ฟเวอร์
+    const calc = () => {
+      const ticked = rows.filter((_, i) => ticks[i]);
+      const missing = rows.filter((r, i) => !ticks[i] && !r.carry && !r.stmtNo);
+      const ex = extras.filter((e) => e.billNo.trim() || Number(e.amount) > 0);
+      const matched = Math.round(ticked.reduce((s, r) => s + r.total, 0) * 100) / 100;
+      const extraSum = Math.round(ex.reduce((s, e) => s + (Number(e.amount) || 0), 0) * 100) / 100;
+      const paper = Number(stmtTotal.value) || 0;
+      const unexplained = Math.round((paper - matched - extraSum) * 100) / 100;
+      return { ticked, missing, ex, matched, extraSum, paper, unexplained };
+    };
+    const box = (cls, title, sub, ...lines) => h('div', { class: 'rbox ' + cls }, h('b', {}, title), sub ? h('div', { class: 'hint' }, sub) : null, ...lines);
+    function update() {
+      const c = calc();
+      result.innerHTML = '';
+      result.append(h('div', { class: 'mini', style: 'margin-top:12px' }, 'ผลการเทียบ'),
+        box('ok', `✅ ตรงกัน ${c.ticked.length} ใบ · ${fmt(c.matched)} บาท`, ''),
+        c.missing.length ? box('bad', `⚠️ มีในระบบ แต่ไม่มีในกระดาษ ${c.missing.length} ใบ`,
+          'ร้านไม่รู้จักบิลเหล่านี้ — อาจเป็นบิลปลอม หรือร้านลืมใส่ → โทรถามร้าน',
+          ...c.missing.map((r) => h('div', {}, `• ${r.billNo || r.id} · ${fmt(r.total)} บาท (${r.id})`))) : null,
+        c.ex.length ? box('bad', `⚠️ มีในกระดาษ แต่ไม่มีในระบบ ${c.ex.length} ใบ · ${fmt(c.extraSum)} บาท`,
+          'มีคนสั่งของนอกระบบ → ถามว่าใครสั่งก่อนจ่ายเงิน',
+          ...c.ex.map((e) => h('div', {}, `• ${e.billNo || '(ไม่ได้ใส่เลขบิล)'} · ${fmt(Number(e.amount) || 0)} บาท`))) : null,
+        stmtTotal.value === '' ? h('div', { class: 'hint' }, 'ใส่ยอดรวมตามกระดาษ แล้วระบบจะบอกว่ายอดลงตัวไหม')
+          : Math.abs(c.unexplained) > 1
+            ? box('bad', `⚠️ ยอดต่างกัน ${fmt(c.unexplained)} บาท ที่หาสาเหตุไม่ได้`,
+              `กระดาษ ${fmt(c.paper)} − ตรงกัน ${fmt(c.matched)}${c.extraSum ? ` − นอกระบบ ${fmt(c.extraSum)}` : ''} — ราคาในกระดาษอาจไม่ตรงกับในระบบ ให้ไล่เทียบทีละบิล`)
+            : !c.missing.length && !c.ex.length
+              ? box('ok', '✅ ตรงกันทั้งหมด — จ่ายเงินตามใบวางบิลได้', '')
+              : h('div', { class: 'hint' }, `ยอดลงตัว: กระดาษ ${fmt(c.paper)} = ตรงกัน ${fmt(c.matched)}${c.extraSum ? ` + นอกระบบ ${fmt(c.extraSum)}` : ''}`));
+    }
+    stmtTotal.oninput = () => { stmtTotal.classList.remove('invalid'); update(); };
+    app.append(list, extraCard, totalCard);
+    if (x.history && x.history.length) app.append(h('section', { class: 'card' }, h('h2', {}, '🕘 เคยเทียบไว้แล้ว'),
+      ...x.history.map((s) => h('div', { class: 'logrow' }, h('div', { class: 'lt' }, s.at),
+        h('div', {}, h('b', {}, `${s.no} · ${fmt(s.total)} บาท`), h('div', { class: 'hint' }, [`โดย ${s.by}`,
+          s.missing ? `ไม่อยู่ในใบวางบิล: ${s.missing}` : '', s.extra ? `บิลไม่มีในระบบ: ${s.extra}` : '',
+          !s.missing && !s.extra && Math.abs(s.diff) <= 1 ? 'ตรงกันทั้งหมด' : ''].filter(Boolean).join(' · ')))))));
+    update();
+    setBar('บันทึกผลเทียบใบวางบิล', async () => {
+      document.querySelectorAll('.invalid').forEach((el) => el.classList.remove('invalid'));
+      if (own.length) return toast('คุณเป็นคนสั่งของบางใบของร้านนี้ — ให้คนอื่นเทียบแทน', 5000);
+      if (!stmtNo.value.trim()) { stmtNo.classList.add('invalid'); stmtNo.focus(); return toast('กรุณาใส่เลขที่ใบวางบิล'); }
+      if (!(Number(stmtTotal.value) > 0)) { stmtTotal.classList.add('invalid'); stmtTotal.focus(); return toast('กรุณาใส่ยอดรวมตามกระดาษ'); }
+      const badExtra = extraBox.querySelectorAll('.item');
+      let extraErr = false;
+      extras.forEach((e, i) => {
+        if (!e.billNo.trim() && !(Number(e.amount) > 0)) return;
+        const [a, b] = badExtra[i].querySelectorAll('input');
+        if (!e.billNo.trim()) { a.classList.add('invalid'); extraErr = true; }
+        if (!(Number(e.amount) > 0)) { b.classList.add('invalid'); extraErr = true; }
+      });
+      if (extraErr) return toast('บิลที่ไม่มีในระบบ ต้องใส่ทั้งเลขที่บิลและยอด');
+      const c = calc();
+      if (!c.ticked.length && !c.ex.length) return toast('กรุณาติ๊กบิลที่มีในกระดาษ');
+      if (c.missing.length && !confirm(`มี ${c.missing.length} ใบในระบบที่ไม่ได้ติ๊ก ระบบจะติดข้อสังเกตว่า "ไม่อยู่ในใบวางบิลของร้าน" ให้ผู้บริหารเห็น\nยืนยันบันทึก?`)) return;
+      $('submitBtn').disabled = true; overlay(true, 'กำลังบันทึก…');
+      try {
+        const r = await api('stmtSave', { data: { month: x.month, vendor: st.vendor, stmtNo: stmtNo.value.trim(),
+          stmtTotal: Number(stmtTotal.value), ids: c.ticked.map((t) => t.id),
+          extras: c.ex.map((e) => ({ billNo: e.billNo.trim(), amount: Number(e.amount) })), note: note.value.trim() } });
+        const next = [];
+        if (r.missing && r.missing.length) next.push(`📞 โทรถามร้านเรื่องใบ ${r.missing.join(', ')}`);
+        if (r.extras && r.extras.length) next.push(`❓ ถามว่าใครสั่ง ${r.extras.map((e) => e.billNo).join(', ')} ก่อนจ่ายเงิน`);
+        if (Math.abs(r.unexplained || 0) > 1) next.push('🔎 ไล่เทียบราคาทีละบิลกับกระดาษ');
+        showDone(r.problems && r.problems.length ? '⚠️' : '✅', 'บันทึกผลเทียบใบวางบิลแล้ว', st.vendor,
+          r.message + (next.length ? '\n\nต้องทำต่อ:\n' + next.join('\n') : '\n\nจ่ายเงินตามใบวางบิลได้'),
+          'เทียบร้านอื่น', () => { st.vendor = ''; go('stmt'); });
+      } catch (err) { toast('บันทึกไม่สำเร็จ: ' + err.message, 5000); }
+      finally { overlay(false); $('submitBtn').disabled = false; }
+    });
+  }
+  await load();
+}
+
 /** สูตรเดียวกับ settlement_() ฝั่งเซิร์ฟเวอร์ — ไว้แสดงตัวอย่างก่อนบันทึก */
 function settleText(r, total) {
   if (r.payment === PAY.ADVANCE) {
@@ -1238,7 +1798,8 @@ const mockDB = (() => {
   const base = { dept: 'ซ่อมบำรุง', creator: 'นิด', created: '16/11/2569 08:10', note: 'ซ่อมสายพานเครื่องไส', prints: 0, flags: '', billImages: [], goodsImages: [], recvImages: [],
     a1By: '', a1At: '', validUntil: '', boughtAt: '', gps: '', billNo: '', total: 0, receiver: '', receivedAt: '', result: '', recvNote: '', a2By: '', a2At: '', settle: '', settleBy: '', settleAt: '', advance: 0,
     kind: KIND.BUY, beforeImages: [], oldPartImages: [], afterImages: [], test: '', noParts: false, days: null,
-    estimate: 0, estimateAt: '', estimateNote: '', fixedAt: '', seen: '', a1Note: '', a2Note: '' };
+    estimate: 0, estimateAt: '', estimateNote: '', fixedAt: '', seen: '', a1Note: '', a2Note: '',
+    dueAt: '', urgent: false, lateDays: 0, preVat: '', vat: '', audit: '', auditBy: '', auditAt: '', auditImages: [], auditResult: '', stmtNo: '', stmtBy: '', stmtAt: '' };
   const items = [{ name: 'เหล็กตัว C', qty: 1, unit: 'เส้น' }, { name: 'ลวดเชื่อม 2.6 มม.', qty: 2, unit: 'กล่อง' }];
   const mk = (o) => ({ ...base, items: items.map((x) => ({ ...x, received: null, price: null, amount: 0, result: '', extra: false })), ...o });
   const db = [
@@ -1262,6 +1823,25 @@ const mockDB = (() => {
       items: [{ name: 'แอร์ห้องบัญชี', qty: 1, unit: 'เครื่อง', asset: 'AC-07', received: 1, price: 600, amount: 600, result: 'ครบ', extra: false },
         { name: 'คาปาซิเตอร์ 35uF', qty: 0, unit: 'ตัว', received: 1, price: 450, amount: 450, result: 'ค่าซ่อม/อะไหล่', extra: true },
         { name: 'เติมน้ำยา R32', qty: 0, unit: 'งาน', received: 1, price: 800, amount: 800, result: 'ค่าซ่อม/อะไหล่', extra: true }] }),
+    // ใบสั่งให้ร้านมาส่ง
+    mk({ id: 'PO6912-0031', kind: KIND.DELIVER, vendor: 'เกียรติชัยอะไหล่ยนต์', buyer: 'นิด', buyerId: 'Uclerk', payment: PAY.CREDIT, status: ST.TO_BUY, dept: 'ขนส่ง',
+      a1By: 'คุณสมชาย', a1At: '15/12/2569 08:40', dueAt: '16/12/2569', lateDays: 0, note: 'น้ำมันเครื่องรถบรรทุกหมด',
+      items: [{ name: 'น้ำมันเครื่อง Delo Gold 18L 20W-50', qty: 2, unit: 'ถัง', received: null, price: null, amount: 0, result: '', extra: false },
+        { name: 'น้ำมันเครื่อง Delo Gold 5+1L 20W-50', qty: 1, unit: 'แกลลอน', received: null, price: null, amount: 0, result: '', extra: false }] }),
+    mk({ id: 'PO6912-0029', kind: KIND.DELIVER, vendor: 'เกียรติชัยอะไหล่ยนต์', buyer: 'ต้อม', buyerId: 'Uclerk2', payment: PAY.CREDIT, status: ST.WAIT_AUDIT, dept: 'ขนส่ง',
+      a1By: 'คุณสมชาย', a1At: '11/12/2569 08:00', dueAt: '11/12/2569', boughtAt: '11/12/2569 08:34', receiver: 'ต้อม', receivedAt: '11/12/2569 08:34',
+      billNo: 'TD6912-094', total: 5520, preVat: 5158.88, vat: 361.12, result: 'ครบตามใบสั่ง (ผู้สั่งรับเอง)', billImages: MOCK_IMG, recvImages: MOCK_IMG,
+      audit: 'ถูกสุ่มตรวจ (สุ่ม 1 ใน 10)', auditAt: '11/12/2569 08:34', flags: 'ผู้สั่งรับของเอง (ไม่มีเสมียนคนที่สองตรวจรับ)',
+      gps: '12.389950,102.390200 (±12ม.) https://maps.google.com/?q=12.389950,102.390200',
+      items: [{ name: 'น้ำมันเครื่อง Delo Gold 18L 20W-50', qty: 2, unit: 'ถัง', received: 2, price: 2290, amount: 4580, result: 'ครบ', extra: false },
+        { name: 'น้ำมันเครื่อง Delo Gold 5+1L 20W-50', qty: 1, unit: 'แกลลอน', received: 1, price: 960, amount: 960, result: 'ครบ', extra: false }] }),
+    mk({ id: 'PO6912-0027', kind: KIND.DELIVER, vendor: 'ร้านสง่ายานยนต์', buyer: 'ต้อม', buyerId: 'Uclerk2', payment: PAY.CREDIT, status: ST.WAIT_A2, dept: 'ซ่อมบำรุง', urgent: true,
+      a1By: 'คุณสมชาย', a1At: '09/12/2569 07:50', dueAt: '09/12/2569', boughtAt: '09/12/2569 15:10', receiver: 'ต้อม', receivedAt: '09/12/2569 15:10',
+      billNo: 'IV-2231', total: 3850, result: 'ครบตามใบสั่ง (ผู้สั่งรับเอง)', billImages: MOCK_IMG, recvImages: MOCK_IMG, audit: 'ไม่ถูกสุ่ม (สุ่ม 1 ใน 10)',
+      settle: 'วางบิล — รอใบแจ้งหนี้จาก ร้านสง่ายานยนต์',
+      flags: 'ผู้สั่งรับของเอง (ไม่มีเสมียนคนที่สองตรวจรับ)\nสายพาน B-52 ราคา 650.00 แพงกว่าครั้งก่อน 620.00 (PO6911-0014) +4.8%',
+      items: [{ name: 'สายพาน B-52', qty: 5, unit: 'เส้น', received: 5, price: 650, amount: 3250, result: 'ครบ', extra: false },
+        { name: 'จารบี', qty: 2, unit: 'กระป๋อง', received: 2, price: 300, amount: 600, result: 'ครบ', extra: false }] }),
   ];
   return db;
 })();
@@ -1296,17 +1876,58 @@ function mockPerms(r) {
   return { view: true, approve1: w.isExec && s === ST.WAIT_A1, print: (w.isClerk || w.isExec) && (s === ST.TO_BUY || s === ST.BOUGHT),
     buy: (r.buyerId === w.uid || (isRepair(r) && w.isClerk)) && s === ST.TO_BUY,
     repairDone: isRepair(r) && s === ST.BOUGHT && (r.buyerId === w.uid || w.isClerk || w.isExec),
-    receive: w.isClerk && [ST.TO_BUY, ST.BOUGHT, ST.FIXED].includes(s),
+    receive: w.isClerk && !isDeliver(r) && [ST.TO_BUY, ST.BOUGHT, ST.FIXED].includes(s),
+    audit: (w.isClerk || w.isExec || w.isCash) && s === ST.WAIT_AUDIT && r.buyerId !== w.uid,
     approve2: w.isExec && s === ST.WAIT_A2,
     cash1: (w.isCash || w.isExec) && s === ST.WAIT_CASH1, cash2: (w.isCash || w.isExec) && s === ST.WAIT_CASH2,
     cancel: (w.isClerk || w.isExec) && (s === ST.WAIT_A1 || s === ST.TO_BUY), why: {} };
 }
+/** ตัวอย่างข้อมูลหน้าสรุปค่าใช้จ่าย (ตัวเลขสมมติ) */
+function mockExpense(month) {
+  const sel = month || '2026-11';
+  const isCur = sel === '2026-12';
+  const d = (name, cur, avg, prev, count, level) => ({ name, cur, avg, prev, count, level: level || '' });
+  const depts = isCur
+    ? [d('ซ่อมบำรุง', 48200, 41000, 52100, 21), d('ฝ่ายผลิต', 30100, 33600, 28700, 14), d('ขนส่ง', 22400, 14800, 19200, 9, 'orange'), d('สำนักงาน', 6900, 8100, 7400, 6)]
+    : [d('ซ่อมบำรุง', 112400, 68000, 79300, 38, 'red'), d('ฝ่ายผลิต', 61200, 58900, 60100, 25), d('ขนส่ง', 38900, 27100, 30200, 17, 'orange'),
+      d('สำนักงาน', 14800, 15600, 14100, 11), d('คลังสินค้า', 12300, 7900, 8800, 6, 'orange'), d('ไร่/สวน', 8400, 2700, 3100, 4, 'red')];
+  const vendors = isCur
+    ? [d('เกียรติชัยอะไหล่ยนต์', 19200, 15600, 21800, 7), d('ร้านสง่ายานยนต์', 17400, 18000, 16900, 8), d('ร้านตระกูลพานิช', 14100, 15200, 13800, 6)]
+    : [d('เกียรติชัยอะไหล่ยนต์', 47900, 31200, 33500, 14, 'red'), d('ร้านสง่ายานยนต์', 38500, 36000, 35100, 15), d('ร้านตระกูลพานิช', 29700, 30400, 28800, 12),
+      d('อู่ช่างเอก', 24000, 0, 0, 2, 'new'), d('ร้านช่างหมูพันมอเตอร์', 18600, 14200, 15000, 4), d('ไทยวัสดุ', 16800, 17100, 18200, 9),
+      d('ร้านไฟฟ้าเขาสมิง', 12400, 11800, 10900, 7), d('สหกรณ์การเกษตร', 9600, 8800, 9100, 5), d('ร้านเหล็กตราด', 9100, 10200, 9800, 4),
+      d('ร้านเคมีภัณฑ์', 7300, 6900, 7100, 3), d('ร้านยางรถ', 6200, 5400, 0, 2), d('ร้านกระดาษ', 3500, 3700, 3600, 3)];
+  const tot = (l) => l.reduce((s, x) => s + x.cur, 0);
+  const T = isCur ? { cur: tot(depts), avg: 97500, prev: 107400, count: 50, level: '' } : { cur: 248000, avg: 180200, prev: 186000, count: 101, level: 'red' };
+  const alerts = [];
+  depts.concat(vendors).forEach((x, i) => { if (x.level) alerts.push({ type: i < depts.length ? 'dept' : 'vendor', ...x }); });
+  const order = { red: 0, orange: 1, new: 2 };
+  alerts.sort((a, b) => order[a.level] - order[b.level]);
+  if (!isCur) alerts.push({ type: 'stmt', level: 'red', name: 'ร้านสง่ายานยนต์ — ใบวางบิล SB-1125', detail: 'ใบไม่อยู่ในใบวางบิล: PO6911-0021' });
+  const labels = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  const vals = { '2026-05': 179000, '2026-06': 182000, '2026-07': 175000, '2026-08': 191000, '2026-09': 168000, '2026-10': 186000, '2026-11': 248000, '2026-12': 128500 };
+  const trend = [];
+  for (let i = 11; i >= 0; i--) {
+    const m = (2026 * 12 + (Number(sel.slice(5)) - 1)) - i; const y = Math.floor(m / 12); const mo = (m % 12) + 1;
+    const key = `${y}-${String(mo).padStart(2, '0')}`;
+    trend.push({ key, label: `${labels[mo - 1]} ${(y + 543) % 100}`, total: vals[key] == null ? null : vals[key], kind: key === '2026-12' ? 'mtd' : key < '2026-11' ? 'baseline' : '' });
+  }
+  const rows = [{ id: 'PO6911-0088', date: '28/11/2569', dept: 'ซ่อมบำรุง', vendor: 'เกียรติชัยอะไหล่ยนต์', kind: KIND.DELIVER, total: 18400, flagged: true, status: ST.CLOSED },
+    { id: 'PO6911-0071', date: '21/11/2569', dept: 'ซ่อมบำรุง', vendor: 'อู่ช่างเอก', kind: KIND.SHOP, total: 24000, flagged: false, status: ST.CLOSED },
+    { id: 'PO6911-0064', date: '18/11/2569', dept: 'ซ่อมบำรุง', vendor: 'ร้านสง่ายานยนต์', kind: KIND.BUY, total: 9650, flagged: false, status: ST.CLOSED }];
+  return { ok: true, month: sel, monthLabel: isCur ? 'ธ.ค. 69' : 'พ.ย. 69', isCur, cutDay: isCur ? 15 : 0, daysInMonth: 30,
+    projection: isCur ? 265600 : null, startKey: '2026-05', startLabel: 'พ.ค. 69', partialStart: false, histMonths: 6, baselineUsed: true,
+    months: [{ key: '2026-12', label: 'ธ.ค. 69 (ถึงวันนี้)' }, { key: '2026-11', label: 'พ.ย. 69' }, { key: '2026-10', label: 'ต.ค. 69' }],
+    total: T, depts, vendors, alerts, trend, trendAvg: 180200, rows, params: {} };
+}
+
 async function mockApi(action, x) {
   await new Promise((r) => setTimeout(r, 300));
   const w = mockWho();
   const find = (id) => { const r = mockDB.find((p) => p.id === id); if (!r) throw new Error('ไม่พบ ' + id); return r; };
-  const brief = (p) => ({ id: p.id, created: p.created, vendor: p.vendor, dept: p.dept, buyer: p.buyer, status: p.status, payment: p.payment, advance: p.advance, total: p.total, prints: p.prints, flagged: !!p.flags, kind: p.kind, days: p.days, a1By: p.a1By, a2By: p.a2By, receiver: p.receiver, estimate: p.estimate });
-  const open = [ST.WAIT_A1, ST.WAIT_CASH1, ST.TO_BUY, ST.BOUGHT, ST.FIXED, ST.WAIT_CASH2, ST.WAIT_A2, ST.WAIT_SETTLE];
+  const brief = (p) => ({ id: p.id, created: p.created, vendor: p.vendor, dept: p.dept, buyer: p.buyer, status: p.status, payment: p.payment, advance: p.advance, total: p.total, prints: p.prints, flagged: !!p.flags, kind: p.kind, days: p.days, a1By: p.a1By, a2By: p.a2By, receiver: p.receiver, estimate: p.estimate,
+    dueAt: p.dueAt, urgent: p.urgent, lateDays: p.lateDays });
+  const open = [ST.WAIT_A1, ST.WAIT_CASH1, ST.TO_BUY, ST.BOUGHT, ST.FIXED, ST.WAIT_AUDIT, ST.WAIT_CASH2, ST.WAIT_A2, ST.WAIT_SETTLE];
   console.log('[mock]', action, JSON.parse(JSON.stringify(x, (k, v) => (typeof v === 'string' && v.length > 200 ? v.slice(0, 50) + '…' : v))));
   switch (action) {
     case 'me': return { ok: true, user: { name: state.profile.displayName, role: w.role, lang: '', isClerk: w.isClerk, isExec: w.isExec, isCash: w.isCash },
@@ -1334,10 +1955,44 @@ async function mockApi(action, x) {
       myRecent: mockDB.filter((p) => p.buyerId === w.uid && p.status !== ST.TO_BUY).map(brief),
       open: mockDB.filter((p) => open.includes(p.status)).map(brief), recent: mockDB.filter((p) => !open.includes(p.status)).map(brief) };
     case 'get': { const r = find(x.id); return { ok: true, record: r, can: mockPerms(r), printUrl: 'about:blank', verifyUrl: '#', settlePreview: { text: r.settle || settleText(r, r.total) },
-      log: (w.isClerk || w.isExec) ? mockLog(r) : [] }; }
+      log: (w.isClerk || w.isExec) ? mockLog(r) : [], pricePct: 2,
+      lastPrices: isDeliver(r) ? [{ price: 2290, id: 'PO6911-0019', at: '20/11/2569' }, null] : [] }; }
+    case 'audit': { const r = find(x.data.id); r.status = ST.WAIT_A2; r.auditBy = state.profile.displayName; r.auditAt = 'เมื่อสักครู่'; r.auditImages = MOCK_IMG;
+      r.auditResult = x.data.result === 'ok' ? 'ของตรงกับใบส่งของ' : 'ไม่ตรง — ' + x.data.note;
+      return { ok: true, good: x.data.result === 'ok', message: x.data.result === 'ok' ? `✅ บันทึกผลสุ่มตรวจ ${r.id} แล้ว — ของตรงกับใบส่งของ` : '⚠️ บันทึกแล้ว — ผู้บริหารจะเห็นว่าของไม่ตรง' }; }
+    case 'expense': return mockExpense(x.data && x.data.month);
+    case 'stmt': {
+      const d = x.data || {};
+      const rows = [{ id: 'PO6912-0029', billNo: 'TD6912-094', total: 5520, receivedAt: '11/12/2569', by: 'ต้อม', stmtNo: '', own: false, carry: false },
+        { id: 'PO6912-0018', billNo: 'TD6912-061', total: 2290, receivedAt: '06/12/2569', by: 'ต้อม', stmtNo: '', own: false, carry: false },
+        { id: 'PO6912-0004', billNo: 'TD6912-012', total: 1920, receivedAt: '02/12/2569', by: 'นิด', stmtNo: '', own: false, carry: false },
+        { id: 'PO6911-0090', billNo: 'TD6911-188', total: 1150, receivedAt: '29/11/2569', by: 'ต้อม', stmtNo: '', own: false, carry: true, carryLabel: 'พ.ย. 69' }];
+      return { ok: true, month: d.month || '2026-11', monthLabel: d.month === '2026-12' ? 'ธ.ค. 69' : 'พ.ย. 69',
+        months: [{ key: '2026-12', label: 'ธ.ค. 69 (เดือนนี้)' }, { key: '2026-11', label: 'พ.ย. 69' }],
+        vendors: [{ name: 'เกียรติชัยอะไหล่ยนต์', count: 3, total: 9730, matched: 0, carry: 1 }, { name: 'ร้านสง่ายานยนต์', count: 2, total: 5330, matched: 2, carry: 0 }],
+        vendor: d.vendor, rows: d.vendor ? rows : undefined,
+        history: d.vendor ? [] : undefined };
+    }
+    case 'stmtSave': {
+      const all = [['PO6912-0029', 5520], ['PO6912-0018', 2290], ['PO6912-0004', 1920]];
+      const missing = all.filter(([id]) => !x.data.ids.includes(id)).map(([id]) => id);
+      const matched = [...all, ['PO6911-0090', 1150]].filter(([id]) => x.data.ids.includes(id)).reduce((s, [, v]) => s + v, 0);
+      const extraSum = x.data.extras.reduce((s, e) => s + e.amount, 0);
+      const unexplained = Math.round((x.data.stmtTotal - matched - extraSum) * 100) / 100;
+      const problems = [missing.length ? `ใบในระบบที่ไม่อยู่ในใบวางบิล ${missing.length} ใบ` : '',
+        x.data.extras.length ? `บิลในใบวางบิลที่ไม่มีในระบบ ${x.data.extras.length} ใบ` : '',
+        Math.abs(unexplained) > 1 ? `ยอดต่างกันโดยหาสาเหตุไม่ได้ ${fmt(unexplained)} บาท` : ''].filter(Boolean);
+      return { ok: true, missing, extras: x.data.extras, unexplained, problems,
+        message: problems.length ? '⚠️ บันทึกแล้ว — ' + problems.join(' · ') : `✅ ใบวางบิล ${x.data.stmtNo} ตรงกับในระบบทั้งหมด` };
+    }
     case 'create': return { ok: true, id: 'PO6911-0006', notified: true };
     case 'approve1': { const r = find(x.id); r.status = x.approve ? ST.TO_BUY : ST.REJECTED; r.a1By = 'คุณสมชาย'; r.a1At = 'เมื่อสักครู่'; r.validUntil = '23/11/2569'; r.a1Note = x.note || ''; return { ok: true, message: x.approve ? 'อนุมัติแล้ว' : 'ไม่อนุมัติ' }; }
-    case 'bought': { const r = find(x.data.id); r.status = ST.BOUGHT; r.boughtAt = 'เมื่อสักครู่'; r.days = 0;
+    case 'bought': { const r = find(x.data.id);
+      if (isDeliver(r)) { const a = Math.random() < 0.5; r.status = a ? ST.WAIT_AUDIT : ST.WAIT_A2; r.boughtAt = r.receivedAt = 'เมื่อสักครู่';
+        r.total = x.data.billTotal; r.billNo = x.data.billNo; r.billImages = MOCK_IMG; r.recvImages = MOCK_IMG; r.receiver = r.buyer;
+        r.audit = a ? 'ถูกสุ่มตรวจ (สุ่ม 1 ใน 10)' : 'ไม่ถูกสุ่ม (สุ่ม 1 ใน 10)';
+        return { ok: true, id: r.id, audit: a, auditText: r.audit, auditor: a ? 'จุฑามาศ' : '', result: 'ครบตามใบสั่ง (ผู้สั่งรับเอง)' }; }
+      r.status = ST.BOUGHT; r.boughtAt = 'เมื่อสักครู่'; r.days = 0;
       if (isRepair(r)) r.beforeImages = MOCK_IMG; else { r.billImages = MOCK_IMG; r.goodsImages = MOCK_IMG; } return { ok: true, id: r.id }; }
     case 'receive': { const r = find(x.data.id); r.status = ST.WAIT_A2; r.total = x.data.billTotal; r.settle = settleText(r, r.total);
       const all = x.data.lines.every((l, i) => l.received === r.items[i].qty);
