@@ -670,7 +670,7 @@ async function viewCreate() {
     repair ? h('div', { class: 'hint' }, kind === KIND.SHOP
       ? 'ขั้นตอน: อนุมัติ → พิมพ์ใบส่งซ่อม → ถ่ายรูปก่อนซ่อมตอนนำของออก → รับของคืน: รูปหลังซ่อม + อะไหล่เก่า + ผลทดสอบ + ราคาจากบิล'
       : 'ขั้นตอน: อนุมัติ → พิมพ์ใบสั่งงาน → ถ่ายรูปก่อนช่างเริ่ม → ตรวจงาน: รูปหลังซ่อม + อะไหล่เก่า + ผลทดสอบ + ราคาจากบิล') : null,
-    deliver ? h('div', { class: 'hint' }, 'ขั้นตอน: อนุมัติ → พิมพ์ใบสั่งซื้อส่งให้ร้าน (ร้านเขียนเลข PO ลงบิล) → ร้านมาส่ง: คุณถ่ายรูปของ + ใบส่งของที่โรงงาน ใส่ราคาจากบิล → ระบบสุ่มให้คนอื่นไปดูของจริงบางใบ → ผู้บริหารปิดรายการ') : null));
+    deliver ? h('div', { class: 'hint' }, 'ขั้นตอน: อนุมัติ → ส่งใบสั่งซื้อ PDF ให้ร้าน (ร้านเขียนเลข PO ลงบิล) → ร้านมาส่ง: คุณถ่ายรูปของ + ใบส่งของที่โรงงาน ใส่ราคาจากบิล → ระบบสุ่มให้คนอื่นไปดูของจริงบางใบ → ผู้บริหารปิดรายการ') : null));
 
   const vendor = h('input', { id: 'vendor', list: 'vendorList', placeholder: repair ? 'เลือกหรือพิมพ์ชื่อร้านซ่อม / ช่าง' : 'เลือกหรือพิมพ์ชื่อร้าน', autocomplete: 'off' });
   const vlist = h('datalist', { id: 'vendorList' }, ...m.vendors.map((v) => h('option', { value: v.name })));
@@ -778,7 +778,7 @@ async function viewCreate() {
         dueDate: deliver ? ceYmd(dueDate.value) : '', urgent: deliver && urgent.checked,
         items: filled.map((it) => ({ name: it.name.trim(), qty: Number(it.qty), unit: it.unit.trim(), asset: (it.asset || '').trim() })),
       } });
-      const next = deliver ? 'เมื่ออนุมัติแล้ว เปิดใบนี้ในหน้าแรก → พิมพ์ใบสั่งซื้อส่งให้ร้าน\nร้านต้องเขียนเลข ' + res.id + ' ลงบิล\nของมาถึงแล้วเปิดใบนี้อีกครั้ง → "ของมาถึงแล้ว"'
+      const next = deliver ? 'เมื่ออนุมัติแล้ว เปิดใบนี้ในหน้าแรก → บันทึกใบสั่งซื้อเป็น PDF ส่งให้ร้าน\nร้านต้องเขียนเลข ' + res.id + ' ลงบิล\nของมาถึงแล้วเปิดใบนี้อีกครั้ง → "ของมาถึงแล้ว"'
         : 'เมื่ออนุมัติ ใบนี้จะขึ้นในกลุ่ม "รอพิมพ์ใบ"';
       showDone('📨', 'ส่งขออนุมัติแล้ว', res.id, res.notified ? `ส่งการ์ดให้ผู้บริหารใน LINE แล้ว${res.urgent ? ' (ด่วน)' : ''}\n${next}`
         : `บันทึกแล้ว — ผู้บริหารเห็นในเมนู "รออนุมัติ"\n${next}`, 'สร้างใบใหม่', () => go('create'));
@@ -867,9 +867,10 @@ async function viewPO() {
   if (can.audit) acts.append(h('button', { class: 'btn primary full', style: 'background:#E07B00', onclick: () => go('audit', r.id) }, '🎲 ไปดูของจริง — บันทึกผลสุ่มตรวจ'),
     h('div', { class: 'hint' }, 'นับของจริงให้ตรงกับใบส่งของ แล้วถ่ายรูปที่โรงงาน'));
   if (can.print) acts.append(h('button', { class: 'btn blue full', onclick: () => openExternal(res.printUrl) },
-    r.prints ? `🖨️ พิมพ์ซ้ำ (จะขึ้น "สำเนา")` : '🖨️ พิมพ์' + (deliver ? 'ใบสั่งซื้อส่งให้ร้าน' : w.doc)),
-    h('div', { class: 'hint' }, 'แนะนำให้เปิดจากคอมพิวเตอร์ที่ต่อเครื่องพิมพ์ (เปิด LINE บนคอมแล้วกดปุ่มนี้)'
-      + (deliver ? ' · จะส่งให้ร้านทาง LINE ให้เลือกเครื่องพิมพ์เป็น "บันทึกเป็น PDF"' : '')));
+    deliver ? (r.prints ? '📄 เปิดใบสั่งซื้ออีกครั้ง (จะขึ้น "สำเนา")' : '📄 ใบสั่งซื้อ — บันทึก PDF ส่งให้ร้าน')
+      : r.prints ? `🖨️ พิมพ์ซ้ำ (จะขึ้น "สำเนา")` : '🖨️ พิมพ์' + w.doc),
+    h('div', { class: 'hint' }, deliver ? 'เปิดบนคอมสะดวกที่สุด · ตอนพิมพ์ให้เลือกเครื่องพิมพ์เป็น "บันทึกเป็น PDF" แล้วส่งไฟล์ให้ร้านทาง LINE'
+      : 'แนะนำให้เปิดจากคอมพิวเตอร์ที่ต่อเครื่องพิมพ์ (เปิด LINE บนคอมแล้วกดปุ่มนี้)'));
   if (can.buy) acts.append(h('button', { class: 'btn primary full', onclick: () => go('buy', r.id) }, w.start));
   // ใบซ่อม: ไปรับของคืนแล้วส่งรูปหลังซ่อม อะไหล่เก่า บิล และผลลองใช้ จากหน้างานได้เลย
   if (can.repairDone) acts.append(h('button', { class: 'btn primary full', onclick: () => go('buy', r.id) }, '✅ ซ่อมเสร็จแล้ว — ส่งรูปหลังซ่อม'),
