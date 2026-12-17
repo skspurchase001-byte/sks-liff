@@ -475,20 +475,22 @@ async function viewHome() {
   if (officer) {
     const cashTitle = u.isCash ? ' — แตะเพื่อจ่าย/รับเงิน' : ' (รอการเงิน)';
     const groups = [
-      [ST.WAIT_CASH1, '💵 รอจ่ายเงินเบิกล่วงหน้า' + cashTitle],
-      [ST.WAIT_CASH2, '💵 รอเคลียร์เงินหลังตรวจรับ' + cashTitle],
-      [ST.WAIT_AUDIT, '🎲 รอสุ่มตรวจ — แตะเพื่อไปดูของจริง'],
-      [ST.WAIT_A2, u.isExec ? '✍️ รอปิดรายการ — แตะเพื่อปิด' : '✍️ รอปิดรายการ (รอผู้บริหาร)'],
+      // ลำดับ 1–7 ผู้บริหารกำหนดเอง (17 ธ.ค. 2569) อย่าสลับ · กลุ่มที่เหลือต่อท้าย
       [ST.WAIT_A1, u.isExec ? '🕐 รออนุมัติ — แตะเพื่ออนุมัติ' : '🕐 รออนุมัติ (รอผู้บริหาร)'],
       ['print', '🖨️ อนุมัติแล้ว — รอพิมพ์ใบ'],
+      [ST.WAIT_A2, u.isExec ? '✍️ รอปิดรายการ — แตะเพื่อปิด' : '✍️ รอปิดรายการ (รอผู้บริหาร)'],
       ['deliver', '🚚 สั่งแล้ว — รอร้านมาส่ง'],
-      ['bought', '📦 ซื้อแล้ว — รอตรวจรับ'],
-      [ST.FIXED, '🔧 ซ่อมเสร็จแล้ว — รอตรวจรับและใส่ราคา'],
       ['repairing', '🔧 อยู่ระหว่างซ่อม — รอรับคืน / ตรวจงาน'],
+      ['bought', '📦 ซื้อแล้ว — รอตรวจรับ'],
       ['tobuy', '🛒 พิมพ์แล้ว — รอไปซื้อ / รอส่งซ่อม / รอช่าง'],
+      [ST.WAIT_AUDIT, '🎲 รอสุ่มตรวจ — แตะเพื่อไปดูของจริง'],
+      [ST.FIXED, '🔧 ซ่อมเสร็จแล้ว — รอตรวจรับและใส่ราคา'],
+      [ST.WAIT_CASH1, '💵 รอจ่ายเงินเบิกล่วงหน้า' + cashTitle],
+      [ST.WAIT_CASH2, '💵 รอเคลียร์เงินหลังตรวจรับ' + cashTitle],
     ];
     // การเงินล้วน — เห็นเฉพาะงานเงิน และใบที่ระบบสุ่มให้ไปตรวจ
-    const shown = u.isCash && !u.isClerk && !u.isExec ? groups.filter(([k]) => [ST.WAIT_CASH1, ST.WAIT_CASH2, ST.WAIT_AUDIT].includes(k)) : groups;
+    const shown = u.isCash && !u.isClerk && !u.isExec
+      ? [ST.WAIT_CASH1, ST.WAIT_CASH2, ST.WAIT_AUDIT].map((key) => groups.find(([k]) => k === key)) : groups;
     const pick = (k) => data.open.filter((p) => k === 'print' ? p.status === ST.TO_BUY && !p.prints && !isDeliver(p)
       : k === 'tobuy' ? p.status === ST.TO_BUY && p.prints && !isDeliver(p)
       : k === 'deliver' ? p.status === ST.TO_BUY && isDeliver(p)
