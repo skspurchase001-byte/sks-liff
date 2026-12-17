@@ -18,8 +18,9 @@
   header { position: sticky; top: 0; z-index: 5; background: var(--green); color: #fff;
     padding: 10px 14px; display: flex; align-items: center; gap: 10px; }
   header.blue { background: var(--blue); } header.purple { background: #534AB7; }
-  header .back { border: 0; background: #fff3; color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 20px; cursor: pointer; }
-  header img { width: 34px; height: 34px; border-radius: 50%; background: #fff3; object-fit: cover; }
+  header .back { border: 0; background: #fff3; color: #fff; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; cursor: pointer;
+    flex: none; display: flex; align-items: center; justify-content: center; padding: 0; }
+  header img { width: 34px; height: 34px; border-radius: 50%; background: #fff3; object-fit: cover; flex: none; }
   header .t { font-weight: 700; font-size: 17px; line-height: 1.2; }
   header .s { font-size: 13px; opacity: .9; }
   main { padding: 12px 12px 120px; max-width: 680px; margin: 0 auto; }
@@ -171,6 +172,7 @@
   <span class="roles"><button data-as="clerk">เสมียน</button><button data-as="exec">ผู้บริหาร</button><button data-as="buyer">ผู้ไปซื้อ</button><button data-as="cash">การเงิน</button></span></div>
 <header id="hdr">
   <button class="back hidden" id="backBtn" aria-label="กลับ">‹</button>
+  <button class="back" id="homeBtn" aria-label="หน้าแรก"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2.5 11.2h2.8V20a1 1 0 0 0 1 1h3.9v-6h3.6v6h3.9a1 1 0 0 0 1-1v-8.8h2.8z"/></svg></button>
   <img id="avatar" alt="">
   <div><div class="t" id="hdrTitle">ใบสั่งซื้อ SKS</div><div class="s" id="hdrName">กำลังโหลด…</div></div>
 </header>
@@ -237,7 +239,8 @@ const L = {
     r5: 'ถ่ายรูปบิลค่าซ่อม', r5b: 'บิลร้าน หรือใบสั่งงานที่ช่างเขียนราคา',
     testQ: 'ลองใช้แล้วเป็นอย่างไร', t1: 'ใช้งานได้', t2: 'ยังมีปัญหา', t3: 'ซ่อมไม่ได้',
     needAfter: 'ต้องถ่ายรูปหลังซ่อม', needPart: 'ต้องถ่ายรูปอะไหล่เก่า หรือติ๊กว่าไม่มีการเปลี่ยน',
-    needTest: 'ต้องเลือกผลการลองใช้', doneFixSub: 'นำอะไหล่เก่าและบิลกลับมาให้เสมียน' },
+    needTest: 'ต้องเลือกผลการลองใช้', doneFixSub: 'นำอะไหล่เก่าและบิลกลับมาให้เสมียน',
+    leave: 'รูปและข้อมูลที่กรอกยังไม่ได้ส่ง ถ้าออกตอนนี้จะหายไป\nออกจากหน้านี้ไหม?' },
   my: { name: 'မြန်မာ', jobs: 'ကျွန်ုပ်၏ ဝယ်ယူရန်အလုပ်', none: 'ဝယ်ရန်အလုပ် မရှိသေးပါ', tap: 'စရန် နှိပ်ပါ',
     s1: 'မှာစာကို ဆိုင်သို့ ပေးပါ', s1b: 'ဘောက်ချာပေါ်တွင် PO နံပါတ် ရေးခိုင်းပါ',
     s2: 'ဆိုင်ဘောက်ချာ ဓာတ်ပုံရိုက်ပါ', s2b: 'ဆိုင်ဘောက်ချာ (သို့) ဈေးနှုန်းရေးထားသော မှာစာ', s3: 'ဝယ်ထားသောပစ္စည်း ဓာတ်ပုံရိုက်ပါ', s3b: 'ပစ္စည်းအားလုံး ရှင်းရှင်းမြင်ရအောင် ချထားပါ',
@@ -253,7 +256,8 @@ const L = {
     r5: 'ပြင်ခ ဘောက်ချာ ဓာတ်ပုံရိုက်ပါ', r5b: 'ဆိုင်ဘောက်ချာ (သို့) ဈေးနှုန်းရေးထားသော အလုပ်အပ်စာ',
     testQ: 'စမ်းသုံးကြည့်ရာ မည်သို့ရှိသနည်း', t1: 'အဆင်ပြေသည်', t2: 'ပြဿနာ ရှိနေသေးသည်', t3: 'ပြင်၍ မရပါ',
     needAfter: 'ပြင်ပြီးနောက် ဓာတ်ပုံ လိုအပ်သည်', needPart: 'အပိုပစ္စည်းဟောင်း ဓာတ်ပုံရိုက်ပါ (သို့) မလဲထားပါက အမှန်ခြစ်ပါ',
-    needTest: 'စမ်းသုံးရလဒ် ရွေးပါ', doneFixSub: 'အပိုပစ္စည်းဟောင်းနှင့် ဘောက်ချာကို စာရေးထံ ယူလာပါ' },
+    needTest: 'စမ်းသုံးရလဒ် ရွေးပါ', doneFixSub: 'အပိုပစ္စည်းဟောင်းနှင့် ဘောက်ချာကို စာရေးထံ ယူလာပါ',
+    leave: 'ဓာတ်ပုံနှင့် ဖြည့်ထားသည်များ မပို့ရသေးပါ။ ယခုထွက်လျှင် ပျောက်သွားပါမည်။\nထွက်မည်လား?' },
   km: { name: 'ខ្មែរ', jobs: 'ការងារទិញរបស់ខ្ញុំ', none: 'មិនទាន់មានការងារទិញទេ', tap: 'ចុចដើម្បីចាប់ផ្តើម',
     s1: 'ប្រគល់ប័ណ្ណបញ្ជាទិញឱ្យហាង', s1b: 'ឱ្យហាងសរសេរលេខ PO លើវិក្កយបត្រ',
     s2: 'ថតរូបវិក្កយបត្រហាង', s2b: 'វិក្កយបត្រហាង ឬប័ណ្ណបញ្ជាទិញដែលហាងសរសេរតម្លៃ', s3: 'ថតរូបទំនិញដែលបានទិញ', s3b: 'ដាក់ទំនិញទាំងអស់ឱ្យឃើញច្បាស់',
@@ -269,7 +273,8 @@ const L = {
     r5: 'ថតរូបវិក្កយបត្រថ្លៃជួសជុល', r5b: 'វិក្កយបត្រហាង ឬប័ណ្ណបញ្ជាការងារដែលសរសេរតម្លៃ',
     testQ: 'សាកប្រើហើយ យ៉ាងណាដែរ?', t1: 'ប្រើការបាន', t2: 'នៅមានបញ្ហា', t3: 'ជួសជុលមិនបាន',
     needAfter: 'ត្រូវថតរូបបន្ទាប់ពីជួសជុល', needPart: 'ត្រូវថតរូបគ្រឿងបន្លាស់ចាស់ ឬគូសថាមិនបានប្តូរ',
-    needTest: 'ត្រូវជ្រើសរើសលទ្ធផលសាកប្រើ', doneFixSub: 'យកគ្រឿងបន្លាស់ចាស់ និងវិក្កយបត្រ មកឱ្យស្មៀន' },
+    needTest: 'ត្រូវជ្រើសរើសលទ្ធផលសាកប្រើ', doneFixSub: 'យកគ្រឿងបន្លាស់ចាស់ និងវិក្កយបត្រ មកឱ្យស្មៀន',
+    leave: 'រូបថត និងព័ត៌មានដែលបានបំពេញ មិនទាន់បានផ្ញើទេ។ បើចេញឥឡូវនេះ នឹងបាត់អស់។\nចេញពីទំព័រនេះឬទេ?' },
 };
 
 /* ================== สถานะ ================== */
@@ -307,6 +312,17 @@ function header(title, sub, color) {
   $('hdrTitle').textContent = title; $('hdrName').textContent = sub || state.profile.displayName || '';
   $('hdr').className = color || ''; $('backBtn').classList.toggle('hidden', state.view === 'home');
 }
+/** หน้ากรอกข้อมูลที่พิมพ์/ถ่ายรูปไปแล้วแต่ยังไม่ได้ส่ง — ถามก่อนออก กันมือไปโดนปุ่มด้านบนแล้วรูปหายหมด */
+const FORM_VIEWS = ['create', 'buy', 'receive', 'audit'];
+function leaveOk() { return !(state.dirty && FORM_VIEWS.includes(state.view)) || confirm(t('leave')); }
+/** ปุ่มหน้าแรก อยู่ทุกหน้าเสมอ — ถ้าระบบยังเปิดไม่สำเร็จ (เน็ตหลุด) ให้โหลดใหม่ทั้งหน้า */
+function goHome() {
+  if (!state.me) { location.replace(location.pathname + (MOCK ? '?mock&as=' + (qs.get('as') || 'clerk') : '')); return; }
+  if (!leaveOk()) return;
+  if (state.view === 'home') route({ view: 'home' }, false); else go('home');
+}
+$('homeBtn').onclick = goHome;
+['input', 'change'].forEach((ev) => $('app').addEventListener(ev, () => { state.dirty = true; }));
 function flagsBox(text) {
   if (!text) return null;
   return h('div', { class: 'flags' }, h('b', {}, '⚠️ ข้อสังเกตจากระบบ'), ...text.split('\n').map((x) => h('div', {}, '• ' + x)));
@@ -362,7 +378,7 @@ async function init() {
     state.me = await mePromise;
     state.lang = state.me.user.lang || localGet('lang') || 'th';
     startVerWatch();
-    $('backBtn').onclick = () => history.back();
+    $('backBtn').onclick = () => { if (leaveOk()) history.back(); };
     window.onpopstate = (e) => route(e.state || { view: 'home' }, false);
     const mode = qs.get('mode');
     const first = mode ? { view: mode, id: qs.get('id') || '' } : { view: 'home' };
@@ -399,19 +415,30 @@ async function checkVer() {
 }
 
 async function go(view, id) { await route({ view, id }, true); }
+/** ข้อมูลที่มาถึงหลังผู้ใช้เปลี่ยนหน้าไปแล้ว ต้องทิ้ง — เดิมใบ PO ที่โหลดช้ามาวาดทับหน้าแรก ปุ่มย้อนกลับจึงหายไป */
+let routeSeq = 0;
+const STALE = new Error('stale');
+async function fresh(job) {
+  const seq = routeSeq;
+  try { const v = await job; if (seq !== routeSeq) throw STALE; return v; }
+  catch (err) { throw seq === routeSeq ? err : STALE; }
+}
 async function route(s, push) {
+  const seq = ++routeSeq;
   if (push) {
     try { history.pushState(s, '', '?' + new URLSearchParams({ ...(MOCK ? { mock: '', as: qs.get('as') || 'clerk' } : {}), mode: s.view, ...(s.id ? { id: s.id } : {}) })); }
     catch (_) { try { history.pushState(s, ''); } catch (__) { /* หน้าทดสอบแบบ data: URL */ } }
   }
   state.view = s.view; state.id = s.id || ''; state.photos = { bill: [], goods: [], recv: [], before: [], oldpart: [], audit: [] }; state.fixTest = ''; state.fixNoPart = null;
+  state.dirty = false;
   setBar('', null); scrollTo(0, 0);
+  $('backBtn').classList.toggle('hidden', s.view === 'home'); // ให้กดกลับได้ตั้งแต่ยังโหลดไม่เสร็จ หรือโหลดไม่สำเร็จ
   $('app').innerHTML = '<div class="center">กำลังโหลด…</div>';
   try {
     const views = { home: viewHome, create: viewCreate, po: viewPO, buy: viewBuy, receive: viewReceive, history: viewHistory,
       audit: viewAudit, expense: viewExpense, stmt: viewStmt };
     await (views[s.view] || viewHome)();
-  } catch (err) { showError(err); }
+  } catch (err) { if (err !== STALE && seq === routeSeq) showError(err); }
 }
 function showError(err) {
   $('app').innerHTML = ''; setBar('', null);
@@ -426,7 +453,7 @@ async function viewHome() {
   const officer = u.isClerk || u.isExec || u.isCash;
   header(officer ? 'ระบบใบสั่งซื้อ SKS' : t('jobs'), `${state.profile.displayName} · ${u.role || 'ผู้ซื้อ'}`);
   const pre = state.preList; state.preList = null; // ใช้ผลที่โหลดคู่ไปกับ me ตอนเปิดระบบ (ครั้งแรกเท่านั้น)
-  const data = (pre && await pre) || await api('list');
+  const data = (pre && await fresh(pre)) || await fresh(api('list'));
   const app = $('app'); app.innerHTML = '';
 
   if (!officer || data.jobs.length) {
@@ -588,7 +615,7 @@ async function viewHistory() {
   async function load() {
     resultBox.innerHTML = '<div class="center">กำลังค้นหา…</div>';
     try {
-      const r = await api('history', { data: { from: f.from, to: f.to, kind: f.kind, dept: f.dept, vendor: f.vendor, scope: f.scope } });
+      const r = await fresh(api('history', { data: { from: f.from, to: f.to, kind: f.kind, dept: f.dept, vendor: f.vendor, scope: f.scope } }));
       const firstTime = !state.histOpts;
       state.histOpts = r.options;
       if (firstTime) drawFilter();
@@ -789,7 +816,7 @@ async function viewCreate() {
 
 /* ================== รายละเอียดใบสั่งซื้อ + ปุ่มตามสิทธิ์ ================== */
 async function viewPO() {
-  const res = await api('get', { id: state.id });
+  const res = await fresh(api('get', { id: state.id }));
   const r = state.record = res.record; const can = res.can;
   header(r.id, r.vendor, r.status === ST.WAIT_A2 || r.status === ST.WAIT_A1 ? 'purple' : '');
   const app = $('app'); app.innerHTML = '';
@@ -947,7 +974,7 @@ function openExternal(url) {
 
 /* ================== ผู้ไปซื้อ: ที่ร้าน (3 ภาษา) ================== */
 async function viewBuy() {
-  const res = await api('get', { id: state.id });
+  const res = await fresh(api('get', { id: state.id }));
   const r = state.record = res.record;
   if (isDeliver(r)) return viewDeliverArrive(res); // ใบสั่งให้ร้านมาส่ง — หน้าบันทึกรับของของเสมียน (ภาษาไทย)
   const render = () => {
@@ -1065,7 +1092,7 @@ async function submitRepairStart() {
 
 /* ================== เสมียน: ตรวจรับ + ใส่ราคาจากบิล ================== */
 async function viewReceive() {
-  const res = await api('get', { id: state.id });
+  const res = await fresh(api('get', { id: state.id }));
   const r = state.record = res.record;
   const w = kw(r); const repair = isRepair(r);
   header((repair ? 'ตรวจงานซ่อม ' : 'ตรวจรับ ') + r.id, r.vendor, 'blue');
@@ -1397,7 +1424,7 @@ function viewDeliverArrive(res) {
 
 /* ================== สุ่มตรวจ: คนที่สองไปดูของจริง ================== */
 async function viewAudit() {
-  const res = await api('get', { id: state.id });
+  const res = await fresh(api('get', { id: state.id }));
   const r = state.record = res.record;
   header('สุ่มตรวจ ' + r.id, r.vendor, 'purple');
   const app = $('app'); app.innerHTML = '';
@@ -1458,8 +1485,8 @@ async function viewExpense() {
   const pctTxt = (c, base) => (base > 0 ? `${c >= base ? '+' : ''}${Math.round((c / base - 1) * 100)}%` : '');
   const load = async (month) => {
     app.innerHTML = '<div class="center">กำลังคำนวณ…</div>';
-    try { draw(await api('expense', { data: { month: month || state.expMonth || '' } })); }
-    catch (err) { app.innerHTML = ''; app.append(h('div', { class: 'center' }, '⚠️ ' + err.message)); }
+    try { draw(await fresh(api('expense', { data: { month: month || state.expMonth || '' } }))); }
+    catch (err) { if (err === STALE) return; app.innerHTML = ''; app.append(h('div', { class: 'center' }, '⚠️ ' + err.message)); }
   };
 
   function draw(x) {
@@ -1569,8 +1596,8 @@ async function viewStmt() {
   const st = state.stmt || (state.stmt = { month: '', vendor: '' });
   const load = async () => {
     app.innerHTML = '<div class="center">กำลังโหลด…</div>'; setBar('', null);
-    try { draw(await api('stmt', { data: { month: st.month, vendor: st.vendor } })); }
-    catch (err) { app.innerHTML = ''; app.append(h('div', { class: 'center' }, '⚠️ ' + err.message)); }
+    try { draw(await fresh(api('stmt', { data: { month: st.month, vendor: st.vendor } }))); }
+    catch (err) { if (err === STALE) return; app.innerHTML = ''; app.append(h('div', { class: 'center' }, '⚠️ ' + err.message)); }
   };
   function draw(x) {
     st.month = x.month;
@@ -1765,7 +1792,7 @@ $('camInput').onchange = async (e) => {
   try {
     const takenAt = file.lastModified || Date.now();
     const dataUrl = await processImage(file, camLabels[camTarget] || camTarget, new Date());
-    state.photos[camTarget].push({ dataUrl, takenAt });
+    state.photos[camTarget].push({ dataUrl, takenAt }); state.dirty = true;
     renderThumbs(camTarget);
     if (Date.now() - takenAt > 30 * 60000) toast('⚠️ ' + t('old'), 4000);
     const step = document.querySelector(`[data-cam=${camTarget}]`)?.closest('.card')?.querySelector('.step');
@@ -1805,7 +1832,7 @@ function renderThumbs(key) {
 
 /* ================== หน้าจบ ================== */
 function showDone(icon, title, id, text, againLabel, againFn) {
-  setBar('', null);
+  setBar('', null); state.dirty = false;
   const app = $('app'); app.innerHTML = '';
   app.append(h('div', { class: 'card done' }, h('div', { class: 'ic' }, icon), h('h1', {}, title), h('div', { class: 'id' }, id),
     h('p', { class: 'hint', style: 'white-space:pre-line;font-size:15px' }, text),
