@@ -517,6 +517,9 @@ function poRow(p) {
  * กดค้นหาทีไหร่ ระบบค่อยไปอ่านชีตทีนั้น
  */
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/** คนไทยมักพิมพ์ปี พ.ศ. ลงช่องวันที่ (2569) ซึ่งเบราว์เซอร์อ่านเป็นปี ค.ศ. 2569 — แปลงกลับเป็น ค.ศ. ให้ (ตรงกับ ceYear_ ฝั่งเซิร์ฟเวอร์) */
+const ceYmd = (s) => String(s || '').replace(/^(\d{4})/, (y) => (Number(y) > 2400 ? String(Number(y) - 543) : y));
+const TH_DAY = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
 const PRESETS = {
   today: ['วันนี้', () => { const n = new Date(); return [n, n]; }],
   d7: ['7 วันล่าสุด', () => { const n = new Date(); const a = new Date(); a.setDate(a.getDate() - 6); return [a, n]; }],
@@ -562,10 +565,10 @@ async function viewHistory() {
       }, PRESETS[k][0]))),
       h('div', { class: 'row2', style: 'margin-top:10px' },
         h('div', {}, h('label', {}, 'ตั้งแต่วันที่'), h('input', {
-          type: 'date', value: f.from, onchange: (e) => { f.from = e.target.value; f.preset = 'custom'; drawFilter(); },
+          type: 'date', value: f.from, onchange: (e) => { f.from = ceYmd(e.target.value); f.preset = 'custom'; drawFilter(); },
         })),
         h('div', {}, h('label', {}, 'ถึงวันที่'), h('input', {
-          type: 'date', value: f.to, onchange: (e) => { f.to = e.target.value; f.preset = 'custom'; drawFilter(); },
+          type: 'date', value: f.to, onchange: (e) => { f.to = ceYmd(e.target.value); f.preset = 'custom'; drawFilter(); },
         }))),
       h('div', { class: 'row2' },
         h('div', {}, h('label', {}, 'ประเภทงาน'), sel(f.kind, [['', 'ทุกประเภท'], ...KINDS.map((k) => [k, k])], (v) => { f.kind = v; })),
@@ -667,7 +670,7 @@ async function viewCreate() {
     repair ? h('div', { class: 'hint' }, kind === KIND.SHOP
       ? 'ขั้นตอน: อนุมัติ → พิมพ์ใบส่งซ่อม → ถ่ายรูปก่อนซ่อมตอนนำของออก → รับของคืน: รูปหลังซ่อม + อะไหล่เก่า + ผลทดสอบ + ราคาจากบิล'
       : 'ขั้นตอน: อนุมัติ → พิมพ์ใบสั่งงาน → ถ่ายรูปก่อนช่างเริ่ม → ตรวจงาน: รูปหลังซ่อม + อะไหล่เก่า + ผลทดสอบ + ราคาจากบิล') : null,
-    deliver ? h('div', { class: 'hint' }, 'ขั้นตอน: อนุมัติ → โทรสั่งร้าน (บอกเลข PO ให้ร้านเขียนลงบิล) → ร้านมาส่ง: คุณถ่ายรูปของ + ใบส่งของที่โรงงาน ใส่ราคาจากบิล → ระบบสุ่มให้คนอื่นไปดูของจริงบางใบ → ผู้บริหารปิดรายการ') : null));
+    deliver ? h('div', { class: 'hint' }, 'ขั้นตอน: อนุมัติ → พิมพ์ใบสั่งซื้อส่งให้ร้าน (ร้านเขียนเลข PO ลงบิล) → ร้านมาส่ง: คุณถ่ายรูปของ + ใบส่งของที่โรงงาน ใส่ราคาจากบิล → ระบบสุ่มให้คนอื่นไปดูของจริงบางใบ → ผู้บริหารปิดรายการ') : null));
 
   const vendor = h('input', { id: 'vendor', list: 'vendorList', placeholder: repair ? 'เลือกหรือพิมพ์ชื่อร้านซ่อม / ช่าง' : 'เลือกหรือพิมพ์ชื่อร้าน', autocomplete: 'off' });
   const vlist = h('datalist', { id: 'vendorList' }, ...m.vendors.map((v) => h('option', { value: v.name })));
@@ -714,6 +717,24 @@ async function viewCreate() {
   // ใบสั่งให้ร้านมาส่ง: วันนัดส่ง + ติ๊กด่วน (ด่วน = ระบบส่งการ์ดหาผู้บริหารทันที)
   const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
   const dueDate = h('input', { id: 'dueDate', type: 'date', value: ymd(tomorrow) });
+  const dueHint = h('div', {});
+  // บอกวันที่ที่ระบบอ่านได้เป็นภาษาไทยเสมอ — พิมพ์ปี พ.ศ. หรือ ค.ศ. ก็ได้ คนกรอกเห็นทันทีถ้าผิดวัน/ผิดปี
+  const dueInfo = () => {
+    const d = new Date(ceYmd(dueDate.value) + 'T00:00:00');
+    if (!dueDate.value || isNaN(d)) return null;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    return { days: Math.round((d - today) / 864e5), text: `วัน${TH_DAY[d.getDay()]}ที่ ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear() + 543}` };
+  };
+  const showDue = () => {
+    const x = dueInfo();
+    const odd = x && (x.days < 0 || x.days > 60);
+    dueHint.className = odd ? 'warn' : 'hint';
+    dueHint.textContent = !x ? '' : x.days < 0 ? `⚠️ ${x.text} ผ่านไปแล้ว ${-x.days} วัน — ตรวจวันที่อีกครั้ง`
+      : x.days > 60 ? `⚠️ ${x.text} อีก ${fmtN(x.days)} วัน — ตรวจเดือนและปีอีกครั้ง` : `${x.text}${x.days === 0 ? ' (วันนี้)' : ` (อีก ${x.days} วัน)`}`;
+  };
+  dueDate.oninput = () => { dueDate.classList.remove('invalid'); showDue(); };
+  dueDate.onblur = () => { const v = ceYmd(dueDate.value); if (v !== dueDate.value) dueDate.value = v; showDue(); };
+  showDue();
   const urgent = h('input', { type: 'checkbox', id: 'urgent' });
   app.append(
     h('section', { class: 'card' }, h('h2', {}, (repair ? '🔧 ' : '🏪 ') + w.vendor), vendor, vlist, vhint,
@@ -724,7 +745,7 @@ async function viewCreate() {
           h('div', { class: 'hint' }, `ไม่มีชื่อ${w.person}? ให้เขาเพิ่มเพื่อน LINE ของบริษัทก่อน ชื่อจะขึ้นอัตโนมัติ`))),
     deliver
       ? h('section', { class: 'card' }, h('h2', {}, '📅 ร้านนัดส่ง'),
-        h('label', { for: 'dueDate' }, 'วันที่ร้านนัดส่งของ *'), dueDate,
+        h('label', { for: 'dueDate' }, 'วันที่ร้านนัดส่งของ *'), dueDate, dueHint,
         h('label', { class: 'check' }, urgent, h('span', {}, '⚡ ด่วน — ส่งการ์ดขออนุมัติหาผู้บริหารทันที')),
         h('div', { class: 'info' }, '💳 ใบสั่งให้ร้านมาส่ง จ่ายแบบวางบิล (เครดิต) เท่านั้น — เงินไม่ผ่านมือคนสั่ง'))
       : h('section', { class: 'card' }, h('h2', {}, '💵 วิธีชำระ'), chips, advWrap),
@@ -739,7 +760,7 @@ async function viewCreate() {
     const bad = (el, msg) => { el.classList.add('invalid'); errs.push(msg); first = first || el; };
     if (!vendor.value.trim()) bad(vendor, w.vendor);
     if (!deliver && !buyer.value) bad(buyer, w.person);
-    if (deliver && !dueDate.value) bad(dueDate, 'วันนัดส่ง');
+    if (deliver && (!dueInfo() || Math.abs(dueInfo().days) > 366)) bad(dueDate, 'วันนัดส่งที่ถูกต้อง');
     if (repair && !note.value.trim()) bad(note, 'อาการเสีย');
     if (!deliver && f.payment === PAY.ADVANCE && !(Number($('advance').value) > 0)) bad($('advance'), 'ยอดเบิก');
     const rows = itemsBox.querySelectorAll('.item');
@@ -754,10 +775,10 @@ async function viewCreate() {
         kind, vendor: vendor.value.trim(), department: dept.value, buyerId: deliver ? '' : buyer.value,
         payment: deliver ? PAY.CREDIT : f.payment,
         advance: !deliver && f.payment === PAY.ADVANCE ? Number($('advance').value) : 0, note: note.value.trim(),
-        dueDate: deliver ? dueDate.value : '', urgent: deliver && urgent.checked,
+        dueDate: deliver ? ceYmd(dueDate.value) : '', urgent: deliver && urgent.checked,
         items: filled.map((it) => ({ name: it.name.trim(), qty: Number(it.qty), unit: it.unit.trim(), asset: (it.asset || '').trim() })),
       } });
-      const next = deliver ? 'เมื่ออนุมัติแล้ว โทรสั่งร้าน แล้วบอกเลข ' + res.id + ' ให้ร้านเขียนลงบิล\nของมาถึงแล้วกดใบนี้ในหน้าแรก → "ของมาถึงแล้ว"'
+      const next = deliver ? 'เมื่ออนุมัติแล้ว เปิดใบนี้ในหน้าแรก → พิมพ์ใบสั่งซื้อส่งให้ร้าน\nร้านต้องเขียนเลข ' + res.id + ' ลงบิล\nของมาถึงแล้วเปิดใบนี้อีกครั้ง → "ของมาถึงแล้ว"'
         : 'เมื่ออนุมัติ ใบนี้จะขึ้นในกลุ่ม "รอพิมพ์ใบ"';
       showDone('📨', 'ส่งขออนุมัติแล้ว', res.id, res.notified ? `ส่งการ์ดให้ผู้บริหารใน LINE แล้ว${res.urgent ? ' (ด่วน)' : ''}\n${next}`
         : `บันทึกแล้ว — ผู้บริหารเห็นในเมนู "รออนุมัติ"\n${next}`, 'สร้างใบใหม่', () => go('create'));
@@ -780,8 +801,8 @@ async function viewPO() {
     kv([['ประเภท', `${w.ic} ${r.kind || KIND.BUY}${r.urgent ? ' ⚡ ด่วน' : ''}`], [w.vendor, r.vendor], ['แผนก', r.dept], [w.person, r.buyer], ['วิธีชำระ', r.payment],
       ['เบิกล่วงหน้า', r.payment === PAY.ADVANCE ? fmt(r.advance) + ' บาท' : ''], ['ผู้จัดทำ', `${r.creator} · ${r.created}`],
       [repair ? 'อาการเสีย' : 'เหตุผล', r.note], ['อนุมัติ' + w.ask, r.a1By ? `${r.a1By} · ${r.a1At}` : ''],
-      ['ใช้ได้ถึง', deliver ? '' : r.validUntil], ['ร้านนัดส่ง', deliver ? r.dueAt + (r.lateDays ? ` (เลยนัด ${r.lateDays} วัน)` : '') : ''],
-      ['พิมพ์แล้ว', r.a1By && !deliver ? `${r.prints} ครั้ง` : ''],
+      ['ใช้ได้ถึง', r.validUntil], ['ร้านนัดส่ง', deliver ? r.dueAt + (r.lateDays ? ` (เลยนัด ${r.lateDays} วัน)` : '') : ''],
+      ['พิมพ์แล้ว', r.a1By ? `${r.prints} ครั้ง` : ''],
       [repair ? (r.kind === KIND.SHOP ? 'นำของออกไปซ่อม' : 'ช่างเริ่มซ่อม') : deliver ? 'ของมาถึง' : 'ส่งรูปจากร้าน', r.boughtAt],
       ['ราคาที่ร้านประเมิน', r.estimate ? `${fmt(r.estimate)} บาท${r.estimateAt ? ' · ' + r.estimateAt : ''}${r.estimateNote ? '\n' + r.estimateNote : ''}` : ''],
       [deliver ? 'เลขที่ใบส่งของ/ใบกำกับ' : 'เลขที่บิลร้าน', r.billNo], ['ยอดตามบิล', r.receivedAt ? fmt(r.total) + ' บาท' : ''],
@@ -845,9 +866,10 @@ async function viewPO() {
   // สุ่มตรวจ: คนที่สองไปดูของจริงที่ร้านมาส่ง
   if (can.audit) acts.append(h('button', { class: 'btn primary full', style: 'background:#E07B00', onclick: () => go('audit', r.id) }, '🎲 ไปดูของจริง — บันทึกผลสุ่มตรวจ'),
     h('div', { class: 'hint' }, 'นับของจริงให้ตรงกับใบส่งของ แล้วถ่ายรูปที่โรงงาน'));
-  if (can.print && !deliver) acts.append(h('button', { class: 'btn blue full', onclick: () => openExternal(res.printUrl) },
-    r.prints ? `🖨️ พิมพ์ซ้ำ (จะขึ้น "สำเนา")` : '🖨️ พิมพ์' + w.doc),
-    h('div', { class: 'hint' }, 'แนะนำให้เปิดจากคอมพิวเตอร์ที่ต่อเครื่องพิมพ์ (เปิด LINE บนคอมแล้วกดปุ่มนี้)'));
+  if (can.print) acts.append(h('button', { class: 'btn blue full', onclick: () => openExternal(res.printUrl) },
+    r.prints ? `🖨️ พิมพ์ซ้ำ (จะขึ้น "สำเนา")` : '🖨️ พิมพ์' + (deliver ? 'ใบสั่งซื้อส่งให้ร้าน' : w.doc)),
+    h('div', { class: 'hint' }, 'แนะนำให้เปิดจากคอมพิวเตอร์ที่ต่อเครื่องพิมพ์ (เปิด LINE บนคอมแล้วกดปุ่มนี้)'
+      + (deliver ? ' · จะส่งให้ร้านทาง LINE ให้เลือกเครื่องพิมพ์เป็น "บันทึกเป็น PDF"' : '')));
   if (can.buy) acts.append(h('button', { class: 'btn primary full', onclick: () => go('buy', r.id) }, w.start));
   // ใบซ่อม: ไปรับของคืนแล้วส่งรูปหลังซ่อม อะไหล่เก่า บิล และผลลองใช้ จากหน้างานได้เลย
   if (can.repairDone) acts.append(h('button', { class: 'btn primary full', onclick: () => go('buy', r.id) }, '✅ ซ่อมเสร็จแล้ว — ส่งรูปหลังซ่อม'),
@@ -1825,7 +1847,7 @@ const mockDB = (() => {
         { name: 'เติมน้ำยา R32', qty: 0, unit: 'งาน', received: 1, price: 800, amount: 800, result: 'ค่าซ่อม/อะไหล่', extra: true }] }),
     // ใบสั่งให้ร้านมาส่ง
     mk({ id: 'PO6912-0031', kind: KIND.DELIVER, vendor: 'เกียรติชัยอะไหล่ยนต์', buyer: 'นิด', buyerId: 'Uclerk', payment: PAY.CREDIT, status: ST.TO_BUY, dept: 'ขนส่ง',
-      a1By: 'คุณสมชาย', a1At: '15/12/2569 08:40', dueAt: '16/12/2569', lateDays: 0, note: 'น้ำมันเครื่องรถบรรทุกหมด',
+      a1By: 'คุณสมชาย', a1At: '15/12/2569 08:40', validUntil: '23/12/2569', dueAt: '16/12/2569', lateDays: 0, note: 'น้ำมันเครื่องรถบรรทุกหมด',
       items: [{ name: 'น้ำมันเครื่อง Delo Gold 18L 20W-50', qty: 2, unit: 'ถัง', received: null, price: null, amount: 0, result: '', extra: false },
         { name: 'น้ำมันเครื่อง Delo Gold 5+1L 20W-50', qty: 1, unit: 'แกลลอน', received: null, price: null, amount: 0, result: '', extra: false }] }),
     mk({ id: 'PO6912-0029', kind: KIND.DELIVER, vendor: 'เกียรติชัยอะไหล่ยนต์', buyer: 'ต้อม', buyerId: 'Uclerk2', payment: PAY.CREDIT, status: ST.WAIT_AUDIT, dept: 'ขนส่ง',
